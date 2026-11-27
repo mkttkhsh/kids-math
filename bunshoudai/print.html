@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>おはなし さんすう プリント</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;color:#234;background:#f3efe8;}
+  .panel{background:#fff;border-bottom:2px solid #ffd9b8;padding:12px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:14px;position:sticky;top:0;z-index:5;}
+  .panel .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;} .panel b{color:#d1751f;margin-right:4px;}
+  .chip{border:2px solid #ffd9b8;background:#fff8f0;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:800;font-size:13px;color:#456;user-select:none;}
+  .chip.on{background:#d1751f;color:#fff;border-color:#d1751f;}
+  .panel select,.panel input[type=text]{font-size:14px;padding:6px 8px;border-radius:8px;border:2px solid #ffd9b8;}
+  .btn{font-size:15px;font-weight:900;padding:9px 16px;border-radius:12px;border:none;cursor:pointer;background:#5bb98c;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.14);}
+  .btn.sub{background:#f0a030;} .btn.home{background:#fff;color:#d1751f;border:2px solid #ffd9b8;box-shadow:none;text-decoration:none;font-size:13px;padding:8px 12px;}
+  .note{width:100%;text-align:center;font-size:12px;color:#789;}
+  .sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:12mm 14mm 10mm;box-shadow:0 4px 18px rgba(0,0,0,.12);}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #234;padding-bottom:3mm;margin-bottom:5mm;}
+  .head h1{font-size:18pt;margin:0;} .head .sub{font-size:9pt;color:#567;margin-top:2px;}
+  .head .nm{font-size:10pt;line-height:2;} .head .nm span{display:inline-block;border-bottom:1.5px solid #234;min-width:48mm;margin-left:3mm;}
+  .prob{border:1.2px solid #234;border-radius:3mm;padding:4mm 5mm;margin-bottom:5mm;page-break-inside:avoid;}
+  .prob .no{font-size:9pt;font-weight:800;color:#d1751f;}
+  .prob .story{font-size:13.5pt;font-weight:700;line-height:1.8;margin:1mm 0 3mm;}
+  .prob .story .key{border-bottom:2px solid #e46060;} .prob .story .num{color:#8a5a00;}
+  .prob .lines{display:flex;gap:6mm;align-items:center;}
+  .prob .lab{font-size:11pt;font-weight:800;color:#567;}
+  .prob .shiki{flex:1;height:14mm;border-bottom:1.5px solid #234;} .prob .ans{width:42mm;height:14mm;border-bottom:1.5px solid #234;}
+  .prob .ansv{font-size:13pt;color:#c0392b;font-weight:900;}
+  .foot{display:flex;justify-content:space-between;font-size:9pt;color:#9ab;margin-top:4mm;}
+  .legend{font-size:9.5pt;color:#567;margin:-2mm 0 4mm;} .legend b{color:#5aa9f0;} .legend i{color:#e46060;font-style:normal;}
+  @media print{ body{background:#fff;} .panel{display:none;} .sheet{margin:0;box-shadow:none;width:auto;min-height:auto;padding:8mm 10mm 0;page-break-after:always;} .sheet:last-child{page-break-after:auto;} @page{size:A4;margin:8mm;} }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <a class="btn home" href="./">← おはなしさんすうへ</a>
+    <div class="grp"><b>しゅるい</b><span class="chip on" data-op="mix">まぜる</span><span class="chip" data-op="+">たしざんだけ</span><span class="chip" data-op="-">ひきざんだけ</span></div>
+    <div class="grp"><b>もんだいの かず</b><select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></div>
+    <div class="grp"><span class="chip on" id="keyChip">あいずの ことばに せん</span><span class="chip on" id="ansChip">こたえの ページも</span></div>
+    <div class="grp"><b>なまえ</b><input type="text" id="nm" placeholder="りん" size="8"></div>
+    <button class="btn sub" id="regen">🎲 つくりなおす</button>
+    <button class="btn" id="printBtn">🖨 いんさつ</button>
+    <div class="note">「しき」と「こたえ」を えんぴつで かきます。1ページ 4もん。iPad: 共有 → プリント／パソコン: ⌘P</div>
+  </div>
+  <div id="pages_out"></div>
+<script>
+const P_ALL=[{"tokens": [{"t": "ゆうたくんは かけっこで さいしょに "}, {"n": "2"}, {"t": "にん ぬき、あとで "}, {"n": "3"}, {"t": "にん ぬきました。\n"}, {"k": "みんなで"}, {"t": " なんにん ぬいたでしょう？"}], "op": "+", "a": 2, "b": 3, "unit": "にん", "ea": "🏃", "eb": "🏃"}, {"tokens": [{"t": "めぐみちゃんは いぬを "}, {"n": "5"}, {"t": "ひき、ねこを "}, {"n": "3"}, {"t": "びき かっています。\n"}, {"k": "あわせて"}, {"t": " なんびきの どうぶつを かっているでしょう？"}], "op": "+", "a": 5, "b": 3, "unit": "ひき", "ea": "🐕", "eb": "🐈"}, {"tokens": [{"t": "こうえんに こどもが "}, {"n": "4"}, {"t": "にん いました。そこへ "}, {"n": "3"}, {"t": "にん きました。\n"}, {"k": "みんなで"}, {"t": " なんにん でしょう？"}], "op": "+", "a": 4, "b": 3, "unit": "にん", "ea": "🧒", "eb": "🧒"}, {"tokens": [{"t": "りんごが "}, {"n": "6"}, {"t": "こ、みかんが "}, {"n": "4"}, {"t": "こ あります。\nくだものは "}, {"k": "ぜんぶで"}, {"t": " なんこ でしょう？"}], "op": "+", "a": 6, "b": 4, "unit": "こ", "ea": "🍎", "eb": "🍊"}, {"tokens": [{"t": "すいそうに きんぎょが "}, {"n": "7"}, {"t": "ひき います。"}, {"n": "2"}, {"t": "ひき "}, {"k": "ふえると"}, {"t": " なんびきに なるでしょう？"}], "op": "+", "a": 7, "b": 2, "unit": "ひき", "ea": "🐟", "eb": "🐟"}, {"tokens": [{"t": "あかい はなが "}, {"n": "5"}, {"t": "ほん、しろい はなが "}, {"n": "5"}, {"t": "ほん さいています。\n"}, {"k": "あわせて"}, {"t": " なんぼん でしょう？"}], "op": "+", "a": 5, "b": 5, "unit": "ほん", "ea": "🌷", "eb": "🌼"}, {"tokens": [{"t": "でんしゃに "}, {"n": "6"}, {"t": "にん のっています。えきで "}, {"n": "4"}, {"t": "にん のりました。\n"}, {"k": "ぜんぶで"}, {"t": " なんにんに なったでしょう？"}], "op": "+", "a": 6, "b": 4, "unit": "にん", "ea": "🧑", "eb": "🧑"}, {"tokens": [{"t": "りんちゃんは シールを "}, {"n": "8"}, {"t": "まい もっています。ママから "}, {"n": "3"}, {"t": "まい "}, {"k": "もらうと"}, {"t": " なんまいに なるでしょう？"}], "op": "+", "a": 8, "b": 3, "unit": "まい", "ea": "⭐", "eb": "⭐"}, {"tokens": [{"t": "えんぴつが "}, {"n": "4"}, {"t": "ほん、ペンが "}, {"n": "6"}, {"t": "ほん あります。\n"}, {"k": "あわせて"}, {"t": " なんぼん でしょう？"}], "op": "+", "a": 4, "b": 6, "unit": "ほん", "ea": "✏️", "eb": "🖊️"}, {"tokens": [{"t": "どうぶつえんに ぞうが "}, {"n": "2"}, {"t": "とう、きりんが "}, {"n": "5"}, {"t": "とう います。\n"}, {"k": "みんなで"}, {"t": " なんとう でしょう？"}], "op": "+", "a": 2, "b": 5, "unit": "とう", "ea": "🐘", "eb": "🦒"}, {"tokens": [{"t": "きのう ほんを "}, {"n": "3"}, {"t": "さつ よみました。きょうは "}, {"n": "4"}, {"t": "さつ よみました。\n"}, {"k": "ぜんぶで"}, {"t": " なんさつ よんだでしょう？"}], "op": "+", "a": 3, "b": 4, "unit": "さつ", "ea": "📘", "eb": "📗"}, {"tokens": [{"t": "ケーキが "}, {"n": "5"}, {"t": "こ あります。パパが "}, {"n": "4"}, {"t": "こ かってきました。\n"}, {"k": "ぜんぶで"}, {"t": " なんこに なったでしょう？"}], "op": "+", "a": 5, "b": 4, "unit": "こ", "ea": "🍰", "eb": "🍰"}, {"tokens": [{"t": "いけに かもが "}, {"n": "6"}, {"t": "わ います。"}, {"n": "3"}, {"t": "わ "}, {"k": "とんでくると"}, {"t": " なんわに なるでしょう？"}], "op": "+", "a": 6, "b": 3, "unit": "わ", "ea": "🦆", "eb": "🦆"}, {"tokens": [{"t": "おりがみで つるを "}, {"n": "7"}, {"t": "わ おりました。あとから "}, {"n": "5"}, {"t": "わ おりました。\n"}, {"k": "あわせて"}, {"t": " なんわ でしょう？"}], "op": "+", "a": 7, "b": 5, "unit": "わ", "ea": "🦢", "eb": "🦢"}, {"tokens": [{"t": "バスに "}, {"n": "9"}, {"t": "にん のっています。つぎの ていりゅうじょで "}, {"n": "3"}, {"t": "にん のりました。\n"}, {"k": "みんなで"}, {"t": " なんにん でしょう？"}], "op": "+", "a": 9, "b": 3, "unit": "にん", "ea": "🧑", "eb": "🧑"}, {"tokens": [{"t": "くっきーを "}, {"n": "6"}, {"t": "まい やきました。もう "}, {"n": "6"}, {"t": "まい やくと "}, {"k": "ぜんぶで"}, {"t": " なんまい でしょう？"}], "op": "+", "a": 6, "b": 6, "unit": "まい", "ea": "🍪", "eb": "🍪"}, {"tokens": [{"t": "りんちゃんは "}, {"n": "6"}, {"t": "さいです。"}, {"n": "2"}, {"t": "ねん "}, {"k": "たつと"}, {"t": " なんさいに なるでしょう？"}], "op": "+", "a": 6, "b": 2, "unit": "さい", "ea": "🎂", "eb": "🎂"}, {"tokens": [{"t": "すなばに こどもが "}, {"n": "3"}, {"t": "にん、ぶらんこに "}, {"n": "2"}, {"t": "にん、すべりだいに "}, {"n": "4"}, {"t": "にん います。すなばと ぶらんこで "}, {"k": "あわせて"}, {"t": " なんにん でしょう？"}], "op": "+", "a": 3, "b": 2, "unit": "にん", "ea": "🧒", "eb": "🧒"}, {"tokens": [{"t": "いちごを "}, {"n": "7"}, {"t": "こ つみました。もう "}, {"n": "4"}, {"t": "こ つむと "}, {"k": "ぜんぶで"}, {"t": " なんこ でしょう？"}], "op": "+", "a": 7, "b": 4, "unit": "こ", "ea": "🍓", "eb": "🍓"}, {"tokens": [{"t": "あめが "}, {"n": "9"}, {"t": "こ あります。おばあちゃんが "}, {"n": "4"}, {"t": "こ くれました。\n"}, {"k": "ふえて"}, {"t": " なんこに なったでしょう？"}], "op": "+", "a": 9, "b": 4, "unit": "こ", "ea": "🍬", "eb": "🍬"}, {"tokens": [{"t": "あめが "}, {"n": "8"}, {"t": "こ ありました。"}, {"n": "3"}, {"t": "こ たべました。\n"}, {"k": "のこりは"}, {"t": " なんこ でしょう？"}], "op": "-", "a": 8, "b": 3, "unit": "こ", "ea": "🍬", "eb": "🍬"}, {"tokens": [{"t": "バスに "}, {"n": "7"}, {"t": "にん のって います。"}, {"n": "2"}, {"t": "にん おりました。\n"}, {"k": "のこりは"}, {"t": " なんにん でしょう？"}], "op": "-", "a": 7, "b": 2, "unit": "にん", "ea": "🧑", "eb": "🧑"}, {"tokens": [{"t": "あかい ふうせんが "}, {"n": "6"}, {"t": "こ、あおい ふうせんが "}, {"n": "4"}, {"t": "こ あります。\n"}, {"k": "ちがいは"}, {"t": " いくつ でしょう？"}], "op": "-", "a": 6, "b": 4, "unit": "こ", "ea": "🔴", "eb": "🔵"}, {"tokens": [{"t": "たまごが "}, {"n": "10"}, {"t": "こ ありました。"}, {"n": "4"}, {"t": "こ つかいました。\n"}, {"k": "のこりは"}, {"t": " なんこ でしょう？"}], "op": "-", "a": 10, "b": 4, "unit": "こ", "ea": "🥚", "eb": "🥚"}, {"tokens": [{"t": "ねこが "}, {"n": "9"}, {"t": "ひき います。いぬは "}, {"n": "5"}, {"t": "ひき います。\nねこは いぬより "}, {"k": "なんびき おおい"}, {"t": " でしょう？"}], "op": "-", "a": 9, "b": 5, "unit": "ひき", "ea": "🐈", "eb": "🐕"}, {"tokens": [{"t": "おりがみが "}, {"n": "12"}, {"t": "まい ありました。"}, {"n": "5"}, {"t": "まい つかいました。\n"}, {"k": "のこりは"}, {"t": " なんまい でしょう？"}], "op": "-", "a": 12, "b": 5, "unit": "まい", "ea": "📄", "eb": "📄"}, {"tokens": [{"t": "こうえんに こどもが "}, {"n": "8"}, {"t": "にん いました。"}, {"n": "3"}, {"t": "にん かえりました。\n"}, {"k": "のこりは"}, {"t": " なんにん でしょう？"}], "op": "-", "a": 8, "b": 3, "unit": "にん", "ea": "🧒", "eb": "🧒"}, {"tokens": [{"t": "りんちゃんは シールを "}, {"n": "9"}, {"t": "まい、ともだちは "}, {"n": "6"}, {"t": "まい もっています。\n"}, {"k": "ちがいは"}, {"t": " なんまい でしょう？"}], "op": "-", "a": 9, "b": 6, "unit": "まい", "ea": "⭐", "eb": "⭐"}, {"tokens": [{"t": "すいそうに きんぎょが "}, {"n": "7"}, {"t": "ひき いました。"}, {"n": "2"}, {"t": "ひき "}, {"k": "へると"}, {"t": " なんびき でしょう？"}], "op": "-", "a": 7, "b": 2, "unit": "ひき", "ea": "🐟", "eb": "🐟"}, {"tokens": [{"t": "いちごが "}, {"n": "11"}, {"t": "こ あります。"}, {"n": "4"}, {"t": "こ たべると "}, {"k": "のこりは"}, {"t": " なんこ でしょう？"}], "op": "-", "a": 11, "b": 4, "unit": "こ", "ea": "🍓", "eb": "🍓"}, {"tokens": [{"t": "ふうせんが "}, {"n": "10"}, {"t": "こ ありました。"}, {"n": "3"}, {"t": "こ とんでいきました。\n"}, {"k": "のこりは"}, {"t": " なんこ でしょう？"}], "op": "-", "a": 10, "b": 3, "unit": "こ", "ea": "🎈", "eb": "🎈"}, {"tokens": [{"t": "くるまが "}, {"n": "8"}, {"t": "だい とまっています。"}, {"n": "5"}, {"t": "だい でていきました。\n"}, {"k": "のこりは"}, {"t": " なんだい でしょう？"}], "op": "-", "a": 8, "b": 5, "unit": "だい", "ea": "🚗", "eb": "🚗"}, {"tokens": [{"t": "ほんだなに ほんが "}, {"n": "13"}, {"t": "さつ ありました。"}, {"n": "6"}, {"t": "さつ かりました。\n"}, {"k": "のこりは"}, {"t": " なんさつ でしょう？"}], "op": "-", "a": 13, "b": 6, "unit": "さつ", "ea": "📚", "eb": "📚"}, {"tokens": [{"t": "おとこのこが "}, {"n": "7"}, {"t": "にん、おんなのこが "}, {"n": "9"}, {"t": "にん います。\nおんなのこは おとこのこより "}, {"k": "なんにん おおい"}, {"t": " でしょう？"}], "op": "-", "a": 9, "b": 7, "unit": "にん", "ea": "👧", "eb": "👦"}, {"tokens": [{"t": "クッキーが "}, {"n": "12"}, {"t": "まい ありました。みんなで "}, {"n": "7"}, {"t": "まい たべました。\n"}, {"k": "のこりは"}, {"t": " なんまい でしょう？"}], "op": "-", "a": 12, "b": 7, "unit": "まい", "ea": "🍪", "eb": "🍪"}, {"tokens": [{"t": "みかんが "}, {"n": "8"}, {"t": "こ、りんごが "}, {"n": "3"}, {"t": "こ あります。\nみかんと りんごの "}, {"k": "ちがいは"}, {"t": " なんこ でしょう？"}], "op": "-", "a": 8, "b": 3, "unit": "こ", "ea": "🍊", "eb": "🍎"}, {"tokens": [{"t": "でんしゃに "}, {"n": "11"}, {"t": "にん のっています。えきで "}, {"n": "5"}, {"t": "にん おりました。\n"}, {"k": "のこりは"}, {"t": " なんにん でしょう？"}], "op": "-", "a": 11, "b": 5, "unit": "にん", "ea": "🧑", "eb": "🧑"}, {"tokens": [{"t": "どんぐりを "}, {"n": "14"}, {"t": "こ ひろいました。"}, {"n": "6"}, {"t": "こ おとうとに あげました。\n"}, {"k": "のこりは"}, {"t": " なんこ でしょう？"}], "op": "-", "a": 14, "b": 6, "unit": "こ", "ea": "🌰", "eb": "🌰"}, {"tokens": [{"t": "かえるが "}, {"n": "9"}, {"t": "ひき いました。"}, {"n": "4"}, {"t": "ひき いけに "}, {"k": "とびこむと"}, {"t": " のこりは なんびき でしょう？"}], "op": "-", "a": 9, "b": 4, "unit": "ひき", "ea": "🐸", "eb": "🐸"}, {"tokens": [{"t": "あめが "}, {"n": "10"}, {"t": "こ、チョコが "}, {"n": "6"}, {"t": "こ あります。\nあめは チョコより "}, {"k": "なんこ おおい"}, {"t": " でしょう？"}], "op": "-", "a": 10, "b": 6, "unit": "こ", "ea": "🍬", "eb": "🍫"}];
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+let op="mix", withKey=true, withAns=true, chosen=[];
+const text=(p,mark)=>p.tokens.map(t=> t.t!==undefined ? t.t.replace(/\n/g," ") : t.n!==undefined ? (mark?`<span class="num">${t.n}</span>`:t.n) : (mark&&withKey?`<span class="key">${t.k}</span>`:t.k)).join("");
+const ansOf=p=>p.op==="+"?p.a+p.b:p.a-p.b;
+function head(title,sub){ const name=$("nm").value||""; const d=new Date(); const ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+  return `<div class="head"><div><h1>${title}</h1><div class="sub">${sub}</div></div><div class="nm">なまえ<span>${name}</span><br>ひづけ<span>${name?ds:""}</span></div></div>`; }
+function gen(){ const pool=P_ALL.filter(p=>op==="mix"||p.op===op); chosen=shuffle(pool).slice(0,parseInt($("count").value,10)); render(); }
+function render(){
+  let h=""; const per=4;
+  for(let i=0;i<chosen.length;i+=per){
+    h+=`<div class="sheet">${head("おはなし さんすう","おはなしを よんで、しきと こたえを かこう")}`;
+    if(withKey) h+=`<div class="legend"><b>たしざんの ことば</b>：あわせて・ぜんぶで・みんなで・ふえると・もらうと　／　<i>ひきざんの ことば</i>：のこりは・ちがいは・へると・なん○ おおい</div>`;
+    chosen.slice(i,i+per).forEach((p,k)=>{ h+=`<div class="prob"><div class="no">もんだい ${i+k+1}</div><div class="story">${text(p,true)}</div>
+      <div class="lines"><span class="lab">しき</span><span class="shiki"></span><span class="lab">こたえ</span><span class="ans"></span><span class="lab">${p.unit}</span></div></div>`; });
+    h+=`<div class="foot"><span>ぜんぶ できたら ⭐ ☆☆☆☆☆</span><span>よく かんがえたね！</span></div></div>`;
+  }
+  if(withAns){ h+=`<div class="sheet">${head("こたえ","おはなし さんすう")}`;
+    chosen.forEach((p,i)=>{ h+=`<div class="prob" style="padding:3mm 5mm"><div class="no">もんだい ${i+1}</div><div class="story" style="font-size:11pt">${text(p,true)}</div><div class="ansv">しき： ${p.a} ${p.op==="+"?"＋":"－"} ${p.b} ＝ ${ansOf(p)}　　こたえ： ${ansOf(p)}${p.unit}</div></div>`; });
+    h+=`<div class="foot"><span>✂ おうちのひとが もっておく ページ</span><span></span></div></div>`; }
+  $("pages_out").innerHTML=h;
+}
+document.querySelectorAll("[data-op]").forEach(c=>c.onclick=()=>{ op=c.dataset.op; document.querySelectorAll("[data-op]").forEach(x=>x.classList.toggle("on",x===c)); gen(); });
+$("keyChip").onclick=()=>{ withKey=!withKey; $("keyChip").classList.toggle("on",withKey); render(); };
+$("ansChip").onclick=()=>{ withAns=!withAns; $("ansChip").classList.toggle("on",withAns); render(); };
+$("count").onchange=gen; $("nm").oninput=render; $("regen").onclick=gen; $("printBtn").onclick=()=>window.print();
+gen();
+</script>
+</body>
+</html>
