@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ドイツご プリント</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;color:#234;background:#f5eeea;}
+  .panel{background:#fff;border-bottom:2px solid #ffd0c8;padding:12px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:14px;position:sticky;top:0;z-index:5;}
+  .panel .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;} .panel b{color:#c0392b;margin-right:4px;}
+  .chip{border:2px solid #ffd0c8;background:#fff8f2;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:800;font-size:13px;color:#456;user-select:none;}
+  .chip.on{background:#c0392b;color:#fff;border-color:#c0392b;}
+  .panel select,.panel input[type=text]{font-size:14px;padding:6px 8px;border-radius:8px;border:2px solid #ffd0c8;}
+  .btn{font-size:15px;font-weight:900;padding:9px 16px;border-radius:12px;border:none;cursor:pointer;background:#5bb98c;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.14);}
+  .btn.sub{background:#f0a030;} .btn.home{background:#fff;color:#c0392b;border:2px solid #ffd0c8;box-shadow:none;text-decoration:none;font-size:13px;padding:8px 12px;}
+  .note{width:100%;text-align:center;font-size:12px;color:#789;}
+  .sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:12mm 12mm 10mm;box-shadow:0 4px 18px rgba(0,0,0,.12);}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #234;padding-bottom:3mm;margin-bottom:5mm;}
+  .head h1{font-size:18pt;margin:0;} .head .sub{font-size:9pt;color:#567;margin-top:2px;}
+  .head .nm{font-size:10pt;line-height:2;} .head .nm span{display:inline-block;border-bottom:1.5px solid #234;min-width:44mm;margin-left:3mm;}
+  /* カード */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+  .cd{border:1px dashed #999;height:62mm;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;page-break-inside:avoid;}
+  .cd .em{font-size:30pt;line-height:1.1;} .cd .de{font-size:16pt;font-weight:900;color:#c0392b;margin-top:2mm;line-height:1.2;}
+  .cd .de.art-der{color:#2a6fbf;} .cd .de.art-die{color:#c0392b;} .cd .de.art-das{color:#1f8a4a;}
+  .cd .ka{font-size:9pt;color:#a66;font-weight:700;} .cd .jp{font-size:10pt;color:#345;margin-top:1mm;}
+  .cd .fold{width:100%;border-top:1px dotted #bbb;margin:2mm 0;}
+  /* かきとり */
+  .wrows{display:grid;grid-template-columns:1fr;gap:3.2mm 0;}
+  .wr{display:flex;align-items:center;gap:3mm;page-break-inside:avoid;}
+  .wr .no{font-size:8pt;color:#9ab;width:6mm;text-align:right;} .wr .em{font-size:18pt;width:12mm;text-align:center;}
+  .wr .jp{font-size:10.5pt;color:#345;width:34mm;line-height:1.2;}
+  .wr .line{flex:1;min-width:70mm;height:12mm;border-bottom:1.5px solid #234;position:relative;font-family:"Helvetica Neue",Arial,sans-serif;font-size:15pt;}
+  .wr .line .model{position:absolute;left:1mm;bottom:1mm;color:#ccc;font-weight:700;letter-spacing:.5px;}
+  .wr .line .first{position:absolute;left:1mm;bottom:1mm;color:#234;font-weight:700;}
+  .wr .line .ans{position:absolute;left:1mm;bottom:1mm;color:#c0392b;font-weight:700;}
+  .wr .ka{font-size:8.5pt;color:#a66;width:34mm;}
+  /* フレーズ */
+  .ph{display:flex;align-items:center;gap:4mm;border:1.2px solid #234;border-radius:3mm;padding:3mm 4mm;margin-bottom:3.5mm;page-break-inside:avoid;}
+  .ph .em{font-size:22pt;width:14mm;text-align:center;} .ph .jp{font-size:12pt;font-weight:800;color:#345;width:46mm;line-height:1.3;}
+  .ph .de{flex:1;font-size:14pt;font-weight:900;color:#c0392b;font-family:"Helvetica Neue",Arial,sans-serif;} .ph .de small{display:block;font-size:8.5pt;color:#a66;font-weight:700;}
+  .ph .wline{flex:1;height:12mm;border-bottom:1.5px solid #234;}
+  .ph .chk{width:10mm;height:10mm;border:1.5px solid #234;border-radius:2mm;}
+  .foot{display:flex;justify-content:space-between;font-size:9pt;color:#9ab;margin-top:5mm;}
+  @media print{ body{background:#fff;} .panel{display:none;} .sheet{margin:0;box-shadow:none;width:auto;min-height:auto;padding:8mm 10mm 0;page-break-after:always;} .sheet:last-child{page-break-after:auto;} @page{size:A4;margin:8mm;} }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <a class="btn home" href="./">← ドイツごあそびへ</a>
+    <div class="grp"><b>しゅるい</b><span class="chip on" data-kind="cards">きりとり カード</span><span class="chip" data-kind="write">かきとり</span><span class="chip" data-kind="phrase">フレーズ</span></div>
+    <div class="grp" id="wordOpts"><b>テーマ</b><select id="theme"></select>
+      <b style="margin-left:8px">どの ことば</b><span class="chip on" data-sel="all">ぜんぶ</span><span class="chip" data-sel="todo">まだ</span><span class="chip" data-sel="done">おぼえた</span>
+      <b style="margin-left:8px">かず</b><select id="count"><option>12</option><option>24</option><option selected>36</option><option>48</option></select></div>
+    <div class="grp" id="cardOpts"><span class="chip on" id="kanaChip">カタカナ</span><span class="chip on" id="jpChip">にほんご</span></div>
+    <div class="grp" id="writeOpts"><b>ヒント</b><span class="chip" data-hint="none">なし</span><span class="chip on" data-hint="first">さいしょの もじ</span><span class="chip" data-hint="trace">うすく なぞり</span><span class="chip on" id="ansChip">こたえの ページも</span></div>
+    <div class="grp" id="phraseOpts"><b>フレーズ</b><select id="pset"><option value="PHRASES">がっこうの ことば</option><option value="TEACHER">せんせいの ことば</option><option value="CONV">かいわ</option></select>
+      <span class="chip on" id="pdeChip">ドイツごを みせる（よむ用）</span></div>
+    <div class="grp"><b>なまえ</b><input type="text" id="nm" placeholder="Rin" size="8"></div>
+    <button class="btn sub" id="regen">🎲 つくりなおす</button>
+    <button class="btn" id="printBtn">🖨 いんさつ</button>
+    <div class="note">「まだ」「おぼえた」は ドイツごあそびの おぼえたメーターと つながっています（おなじ iPad のとき）。カードは 点線で きって、半分に おると うら＝え／おもて＝ことば。iPad: 共有 → プリント／パソコン: ⌘P</div>
+  </div>
+  <div id="pages_out"></div>
+<script>
+const WORDS = [
+  // どうぶつ
+  {g:"der Hund",k:"フント",j:"いぬ",e:"🐶",t:"どうぶつ"},
+  {g:"die Katze",k:"カッツェ",j:"ねこ",e:"🐱",t:"どうぶつ"},
+  {g:"der Hase",k:"ハーゼ",j:"うさぎ",e:"🐰",t:"どうぶつ"},
+  {g:"der Bär",k:"ベア",j:"くま",e:"🐻",t:"どうぶつ"},
+  {g:"die Ente",k:"エンテ",j:"あひる",e:"🦆",t:"どうぶつ"},
+  {g:"der Fisch",k:"フィッシュ",j:"さかな",e:"🐟",t:"どうぶつ"},
+  {g:"die Kuh",k:"クー",j:"うし",e:"🐮",t:"どうぶつ"},
+  {g:"die Maus",k:"マウス",j:"ねずみ",e:"🐭",t:"どうぶつ"},
+  {g:"das Pferd",k:"プフェアト",j:"うま",e:"🐴",t:"どうぶつ"},
+  {g:"der Vogel",k:"フォーゲル",j:"とり",e:"🐦",t:"どうぶつ"},
+  // いろ
+  {g:"rot",k:"ロート",j:"あか",e:"🔴",t:"いろ"},
+  {g:"blau",k:"ブラウ",j:"あお",e:"🔵",t:"いろ"},
+  {g:"gelb",k:"ゲルプ",j:"きいろ",e:"🟡",t:"いろ"},
+  {g:"grün",k:"グリューン",j:"みどり",e:"🟢",t:"いろ"},
+  {g:"orange",k:"オランジェ",j:"オレンジ",e:"🟠",t:"いろ"},
+  {g:"lila",k:"リーラ",j:"むらさき",e:"🟣",t:"いろ"},
+  {g:"rosa",k:"ローザ",j:"ピンク",e:"🌸",t:"いろ"},
+  {g:"braun",k:"ブラウン",j:"ちゃいろ",e:"🟤",t:"いろ"},
+  {g:"schwarz",k:"シュヴァルツ",j:"くろ",e:"⚫",t:"いろ"},
+  {g:"weiß",k:"ヴァイス",j:"しろ",e:"⚪",t:"いろ"},
+  {g:"hellblau",k:"ヘルブラウ",j:"みずいろ",e:"🩵",t:"いろ"},
+  {g:"dunkelblau",k:"ドゥンケルブラウ",j:"こん（くらい あお）",e:"💙",t:"いろ"},
+  {g:"grau",k:"グラウ",j:"はいいろ",e:"🩶",t:"いろ"},
+  // がっこう
+  {g:"die Schule",k:"シューレ",j:"がっこう",e:"🏫",t:"がっこう"},
+  {g:"die Lehrerin",k:"レーレリン",j:"せんせい（おんなの）",e:"👩‍🏫",t:"がっこう"},
+  {g:"der Lehrer",k:"レーラー",j:"せんせい（おとこの）",e:"👨‍🏫",t:"がっこう"},
+  {g:"das Buch",k:"ブーフ",j:"ほん",e:"📖",t:"がっこう"},
+  {g:"der Bleistift",k:"ブライシュティフト",j:"えんぴつ",e:"✏️",t:"がっこう"},
+  {g:"die Schere",k:"シェーレ",j:"はさみ",e:"✂️",t:"がっこう"},
+  {g:"die Schultasche",k:"シュールタッシェ",j:"ランドセル・かばん",e:"🎒",t:"がっこう"},
+  {g:"die Jause",k:"ヤウゼ",j:"おやつ・おべんとう",e:"🥪",t:"がっこう"},
+  {g:"die Pause",k:"パウゼ",j:"やすみじかん",e:"⏰",t:"がっこう"},
+  {g:"das Klo",k:"クロー",j:"トイレ",e:"🚽",t:"がっこう"},
+  {g:"die Freundin",k:"フロインディン",j:"ともだち（おんなの）",e:"👭",t:"がっこう"},
+  {g:"der Freund",k:"フロイント",j:"ともだち（おとこの）",e:"🧑‍🤝‍🧑",t:"がっこう"},
+  // たべもの
+  {g:"das Wasser",k:"ヴァッサー",j:"みず",e:"💧",t:"たべもの"},
+  {g:"der Apfel",k:"アプフェル",j:"りんご",e:"🍎",t:"たべもの"},
+  {g:"das Brot",k:"ブロート",j:"パン",e:"🍞",t:"たべもの"},
+  {g:"die Milch",k:"ミルヒ",j:"ぎゅうにゅう",e:"🥛",t:"たべもの"},
+  {g:"der Kuchen",k:"クーヘン",j:"ケーキ",e:"🍰",t:"たべもの"},
+  {g:"das Eis",k:"アイス",j:"アイスクリーム",e:"🍦",t:"たべもの"},
+  {g:"die Schokolade",k:"ショコラーデ",j:"チョコレート",e:"🍫",t:"たべもの"},
+  {g:"die Banane",k:"バナーネ",j:"バナナ",e:"🍌",t:"たべもの"},
+  {g:"der Saft",k:"ザフト",j:"ジュース",e:"🧃",t:"たべもの"},
+  // あいさつ
+  {g:"Hallo",k:"ハロー",j:"こんにちは",e:"😊",t:"あいさつ"},
+  {g:"Grüß Gott",k:"グリュース・ゴット",j:"こんにちは（ていねい）",e:"👋",t:"あいさつ"},
+  {g:"Servus",k:"セアヴス",j:"やあ／じゃあね",e:"🙋",t:"あいさつ"},
+  {g:"Guten Morgen",k:"グーテン・モルゲン",j:"おはよう",e:"🌅",t:"あいさつ"},
+  {g:"Gute Nacht",k:"グーテ・ナハト",j:"おやすみ",e:"🌙",t:"あいさつ"},
+  {g:"Tschüss",k:"チュス",j:"バイバイ",e:"👋🏻",t:"あいさつ"},
+  {g:"Auf Wiederschauen",k:"アウフ・ヴィーダーシャウエン",j:"さようなら",e:"🚪",t:"あいさつ"},
+  {g:"Danke",k:"ダンケ",j:"ありがとう",e:"🙏",t:"あいさつ"},
+  {g:"Bitte",k:"ビッテ",j:"どうぞ／おねがい",e:"🤲",t:"あいさつ"},
+  {g:"Ja",k:"ヤー",j:"はい",e:"✅",t:"あいさつ"},
+  {g:"Nein",k:"ナイン",j:"いいえ",e:"❌",t:"あいさつ"},
+  // かぞく
+  {g:"die Mama",k:"ママ",j:"ママ",e:"👩",t:"かぞく"},
+  {g:"der Papa",k:"パパ",j:"パパ",e:"👨",t:"かぞく"},
+  {g:"die Oma",k:"オーマ",j:"おばあちゃん",e:"👵",t:"かぞく"},
+  {g:"der Opa",k:"オーパ",j:"おじいちゃん",e:"👴",t:"かぞく"},
+  {g:"die Schwester",k:"シュヴェスター",j:"おねえちゃん・いもうと",e:"👧",t:"かぞく"},
+  {g:"der Bruder",k:"ブルーダー",j:"おにいちゃん・おとうと",e:"👦",t:"かぞく"},
+  {g:"das Baby",k:"ベービー",j:"あかちゃん",e:"👶",t:"かぞく"},
+  {g:"die Familie",k:"ファミーリエ",j:"かぞく",e:"👨‍👩‍👧",t:"かぞく"},
+  // からだ
+  {g:"der Kopf",k:"コプフ",j:"あたま",e:"🙂",t:"からだ"},
+  {g:"das Auge",k:"アウゲ",j:"め",e:"👁️",t:"からだ"},
+  {g:"die Nase",k:"ナーゼ",j:"はな",e:"👃",t:"からだ"},
+  {g:"der Mund",k:"ムント",j:"くち",e:"👄",t:"からだ"},
+  {g:"das Ohr",k:"オーア",j:"みみ",e:"👂",t:"からだ"},
+  {g:"die Hand",k:"ハント",j:"て",e:"✋",t:"からだ"},
+  {g:"der Fuß",k:"フース",j:"あし",e:"🦶",t:"からだ"},
+  {g:"der Bauch",k:"バウホ",j:"おなか",e:"🫃",t:"からだ"},
+  {g:"das Haar",k:"ハール",j:"かみのけ",e:"💇‍♀️",t:"からだ"},
+  {g:"der Zahn",k:"ツァーン",j:"は",e:"🦷",t:"からだ"},
+  // ふく
+  {g:"die Jacke",k:"ヤッケ",j:"ジャケット",e:"🧥",t:"ふく"},
+  {g:"die Hose",k:"ホーゼ",j:"ズボン",e:"👖",t:"ふく"},
+  {g:"das T-Shirt",k:"ティーシャツ",j:"Tシャツ",e:"👕",t:"ふく"},
+  {g:"der Schuh",k:"シュー",j:"くつ",e:"👟",t:"ふく"},
+  {g:"die Mütze",k:"ミュッツェ",j:"ぼうし",e:"🧢",t:"ふく"},
+  {g:"der Schal",k:"シャール",j:"マフラー",e:"🧣",t:"ふく"},
+  {g:"das Kleid",k:"クライト",j:"ワンピース",e:"👗",t:"ふく"},
+  {g:"die Socke",k:"ゾッケ",j:"くつした",e:"🧦",t:"ふく"},
+  // てんき
+  {g:"die Sonne",k:"ゾンネ",j:"たいよう",e:"☀️",t:"てんき"},
+  {g:"der Regen",k:"レーゲン",j:"あめ",e:"🌧️",t:"てんき"},
+  {g:"der Schnee",k:"シュネー",j:"ゆき",e:"❄️",t:"てんき"},
+  {g:"die Wolke",k:"ヴォルケ",j:"くも",e:"☁️",t:"てんき"},
+  {g:"der Wind",k:"ヴィント",j:"かぜ",e:"🌬️",t:"てんき"},
+  {g:"der Regenbogen",k:"レーゲンボーゲン",j:"にじ",e:"🌈",t:"てんき"},
+  {g:"es ist kalt",k:"エス・イスト・カルト",j:"さむい",e:"🥶",t:"てんき"},
+  {g:"es ist heiß",k:"エス・イスト・ハイス",j:"あつい",e:"🥵",t:"てんき"},
+  // おうち
+  {g:"das Haus",k:"ハウス",j:"いえ",e:"🏠",t:"おうち"},
+  {g:"die Tür",k:"テューア",j:"ドア",e:"🚪",t:"おうち"},
+  {g:"das Fenster",k:"フェンスター",j:"まど",e:"🪟",t:"おうち"},
+  {g:"das Bett",k:"ベット",j:"ベッド",e:"🛏️",t:"おうち"},
+  {g:"der Tisch",k:"ティッシュ",j:"つくえ・テーブル",e:"🪑",t:"おうち"},
+  {g:"der Stuhl",k:"シュトゥール",j:"いす",e:"💺",t:"おうち"},
+  {g:"die Küche",k:"キュッヒェ",j:"だいどころ",e:"🍳",t:"おうち"},
+  {g:"das Bad",k:"バート",j:"おふろ",e:"🛁",t:"おうち"},
+  {g:"die Lampe",k:"ランペ",j:"ランプ",e:"💡",t:"おうち"},
+  {g:"der Schlüssel",k:"シュリュッセル",j:"かぎ",e:"🔑",t:"おうち"},
+  // しぜん
+  {g:"der Baum",k:"バウム",j:"き",e:"🌳",t:"しぜん"},
+  {g:"die Blume",k:"ブルーメ",j:"はな",e:"🌸",t:"しぜん"},
+  {g:"der Berg",k:"ベルク",j:"やま",e:"⛰️",t:"しぜん"},
+  {g:"der See",k:"ゼー",j:"みずうみ",e:"🏞️",t:"しぜん"},
+  {g:"der Stern",k:"シュテルン",j:"ほし",e:"⭐",t:"しぜん"},
+  {g:"der Mond",k:"モーント",j:"つき",e:"🌙",t:"しぜん"},
+  {g:"das Gras",k:"グラース",j:"くさ",e:"🌿",t:"しぜん"},
+  {g:"der Wald",k:"ヴァルト",j:"もり",e:"🌲",t:"しぜん"},
+  // どうさ
+  {g:"laufen",k:"ラウフェン",j:"はしる",e:"🏃‍♀️",t:"どうさ"},
+  {g:"essen",k:"エッセン",j:"たべる",e:"🍽️",t:"どうさ"},
+  {g:"trinken",k:"トリンケン",j:"のむ",e:"🥤",t:"どうさ"},
+  {g:"schlafen",k:"シュラーフェン",j:"ねる",e:"😴",t:"どうさ"},
+  {g:"lesen",k:"レーゼン",j:"よむ",e:"📚",t:"どうさ"},
+  {g:"malen",k:"マーレン",j:"えを かく",e:"🎨",t:"どうさ"},
+  {g:"singen",k:"ジンゲン",j:"うたう",e:"🎤",t:"どうさ"},
+  {g:"tanzen",k:"タンツェン",j:"おどる",e:"💃",t:"どうさ"},
+  {g:"spielen",k:"シュピーレン",j:"あそぶ",e:"🎈",t:"どうさ"},
+  {g:"springen",k:"シュプリンゲン",j:"ジャンプする",e:"🤸",t:"どうさ"},
+  {g:"schwimmen",k:"シュヴィメン",j:"およぐ",e:"🏊‍♀️",t:"どうさ"},
+  {g:"lachen",k:"ラッヘン",j:"わらう",e:"😆",t:"どうさ"},
+  // のりもの
+  {g:"der Zug",k:"ツーク",j:"でんしゃ",e:"🚆",t:"のりもの"},
+  {g:"das Auto",k:"アウト",j:"くるま",e:"🚗",t:"のりもの"},
+  {g:"der Bus",k:"ブス",j:"バス",e:"🚌",t:"のりもの"},
+  {g:"das Fahrrad",k:"ファーラート",j:"じてんしゃ",e:"🚲",t:"のりもの"},
+  {g:"das Flugzeug",k:"フルークツォイク",j:"ひこうき",e:"✈️",t:"のりもの"},
+  {g:"das Schiff",k:"シッフ",j:"ふね",e:"🚢",t:"のりもの"},
+  {g:"die Straßenbahn",k:"シュトラーセンバーン",j:"ろめんでんしゃ（ウィーンの Bim）",e:"🚋",t:"のりもの"},
+  {g:"die U-Bahn",k:"ウーバーン",j:"ちかてつ",e:"🚇",t:"のりもの"},
+  // はんたい
+  {g:"groß",k:"グロース",j:"おおきい",e:"🐘",t:"はんたい"},
+  {g:"klein",k:"クライン",j:"ちいさい",e:"🐜",t:"はんたい"},
+  {g:"schnell",k:"シュネル",j:"はやい",e:"🐆",t:"はんたい"},
+  {g:"langsam",k:"ラングザム",j:"おそい",e:"🐌",t:"はんたい"},
+  {g:"alt",k:"アルト",j:"ふるい",e:"🏚️",t:"はんたい"},
+  {g:"neu",k:"ノイ",j:"あたらしい",e:"✨",t:"はんたい"},
+  {g:"gut",k:"グート",j:"いい",e:"👍",t:"はんたい"},
+  {g:"schlecht",k:"シュレヒト",j:"わるい",e:"👎",t:"はんたい"},
+  {g:"viel",k:"フィール",j:"たくさん",e:"🍬🍬🍬",t:"はんたい"},
+  {g:"wenig",k:"ヴェーニヒ",j:"すこし",e:"🍬",t:"はんたい"},
+  {g:"laut",k:"ラウト",j:"うるさい",e:"📢",t:"はんたい"},
+  {g:"leise",k:"ライゼ",j:"しずか",e:"🤫",t:"はんたい"},
+];
+
+const NUMBERS = [
+  ["eins","アインス"],["zwei","ツヴァイ"],["drei","ドライ"],["vier","フィーア"],["fünf","フュンフ"],
+  ["sechs","ゼクス"],["sieben","ジーベン"],["acht","アハト"],["neun","ノイン"],["zehn","ツェーン"],
+  ["elf","エルフ"],["zwölf","ツヴェルフ"],["dreizehn","ドライツェーン"],["vierzehn","フィアツェーン"],["fünfzehn","フュンフツェーン"],
+  ["sechzehn","ゼヒツェーン"],["siebzehn","ズィープツェーン"],["achtzehn","アハツェーン"],["neunzehn","ノインツェーン"],["zwanzig","ツヴァンツィヒ"],
+].map(([g,k],i)=>({g,k,j:String(i+1),e:"",num:true,t:"かず"}));
+NUMBERS.push(...[
+  ["einundzwanzig","アインウントツヴァンツィヒ",21],["zweiundzwanzig","ツヴァイウントツヴァンツィヒ",22],["dreißig","ドライシヒ",30],["vierzig","フィアツィヒ",40],
+  ["fünfzig","フュンフツィヒ",50],["sechzig","ゼヒツィヒ",60],["siebzig","ズィープツィヒ",70],["achtzig","アハツィヒ",80],["neunzig","ノインツィヒ",90],["hundert","フンダート",100],
+].map(([g,k,n])=>({g,k,j:String(n),e:"",num:true,t:"かず"})));
+
+const DAYS = [
+  ["Montag","モーンターク","げつようび","🌙"],["Dienstag","ディーンスターク","かようび","🔥"],["Mittwoch","ミットヴォッホ","すいようび","💧"],
+  ["Donnerstag","ドンナースターク","もくようび","🌳"],["Freitag","フライターク","きんようび","⭐"],["Samstag","ザムスターク","どようび","🏔️"],["Sonntag","ゾンターク","にちようび","☀️"],
+].map(([g,k,j,e])=>({g,k,j,e,t:"ようび"}));
+
+const MONTHS = [
+  ["Jänner","イェンナー"],["Februar","フェーブルアー"],["März","メルツ"],["April","アプリル"],["Mai","マイ"],["Juni","ユーニ"],
+  ["Juli","ユーリ"],["August","アウグスト"],["September","ゼプテンバー"],["Oktober","オクトーバー"],["November","ノヴェンバー"],["Dezember","デツェンバー"],
+].map(([g,k],i)=>({g,k,j:(i+1)+"がつ",e:"",t:"つき"}));
+
+const PHRASES = [
+  {g:"Darf ich aufs Klo gehen?",k:"ダルフ・イッヒ・アウフス・クロー・ゲーエン？",j:"トイレに いってもいい？",e:"🚽"},
+  {g:"Wo ist das Klo?",k:"ヴォー・イスト・ダス・クロー？",j:"トイレは どこ？",e:"🚻"},
+  {g:"Ich verstehe nicht.",k:"イッヒ・フェアシュテーエ・ニヒト",j:"わかりません",e:"🤷"},
+  {g:"Ich weiß nicht.",k:"イッヒ・ヴァイス・ニヒト",j:"しらない",e:"🤔"},
+  {g:"Noch einmal, bitte.",k:"ノッホ・アインマール、ビッテ",j:"もういちど いって",e:"🔁"},
+  {g:"Wie bitte?",k:"ヴィー・ビッテ？",j:"え、なんて？",e:"👂"},
+  {g:"Kannst du mir helfen?",k:"カンスト・ドゥ・ミア・ヘルフェン？",j:"てつだって（ともだちに）",e:"🙋"},
+  {g:"Können Sie mir bitte helfen?",k:"ケネン・ズィー・ミア・ビッテ・ヘルフェン？",j:"てつだってください（せんせいに）",e:"👩‍🏫"},
+  {g:"Hilfe!",k:"ヒルフェ！",j:"たすけて！",e:"🆘"},
+  {g:"Ich habe Durst.",k:"イッヒ・ハーベ・ドゥルスト",j:"のどが かわいた",e:"💧"},
+  {g:"Ich habe Hunger.",k:"イッヒ・ハーベ・フンガー",j:"おなかが すいた",e:"🍞"},
+  {g:"Kann ich Wasser haben?",k:"カン・イッヒ・ヴァッサー・ハーベン？",j:"おみず もらえますか？",e:"🥤"},
+  {g:"Ich bin fertig.",k:"イッヒ・ビン・フェアティヒ",j:"できました！",e:"✅"},
+  {g:"Darf ich mitspielen?",k:"ダルフ・イッヒ・ミットシュピーレン？",j:"いっしょに あそんでいい？",e:"🎈"},
+  {g:"Spielen wir zusammen!",k:"シュピーレン・ヴィア・ツザメン！",j:"いっしょに あそぼう！",e:"🤸"},
+  {g:"Wie heißt du?",k:"ヴィー・ハイスト・ドゥ？",j:"なまえは なに？",e:"🧒"},
+  {g:"Ich heiße Rin.",k:"イッヒ・ハイセ・リン",j:"わたしは りんです",e:"👧"},
+  {g:"Ich komme aus Japan.",k:"イッヒ・コメ・アウス・ヤーパン",j:"にほんから きました",e:"🇯🇵"},
+  {g:"Ich bin sechs Jahre alt.",k:"イッヒ・ビン・ゼクス・ヤーレ・アルト",j:"6さいです",e:"🎂"},
+  {g:"Mir ist schlecht.",k:"ミア・イスト・シュレヒト",j:"きぶんが わるい",e:"🤢"},
+  {g:"Ich habe Bauchweh.",k:"イッヒ・ハーベ・バウホヴェー",j:"おなかが いたい",e:"🤕"},
+  {g:"Ich bin müde.",k:"イッヒ・ビン・ミューデ",j:"つかれた",e:"😴"},
+  {g:"Entschuldigung!",k:"エントシュルディグング！",j:"すみません",e:"🙇"},
+  {g:"Es tut mir leid.",k:"エス・トゥート・ミア・ライト",j:"ごめんなさい",e:"😢"},
+  {g:"Das gefällt mir.",k:"ダス・ゲフェルト・ミア",j:"これ すき！",e:"💖"},
+  {g:"Ich mag das nicht.",k:"イッヒ・マーク・ダス・ニヒト",j:"これは いや",e:"🙅"},
+  {g:"Was heißt das auf Deutsch?",k:"ヴァス・ハイスト・ダス・アウフ・ドイチュ？",j:"これ、ドイツごで なに？",e:"❓"},
+  {g:"Ja, bitte.",k:"ヤー、ビッテ",j:"はい、おねがいします",e:"👍"},
+  {g:"Nein, danke.",k:"ナイン、ダンケ",j:"いいえ、けっこうです",e:"👋"},
+].map(p=>({...p,t:"フレーズ"}));
+
+// せんせいが きょうしつで いう ことば（きいて → えを えらぶ）
+const TEACHER = [
+  {g:"Setzt euch!",k:"ゼッツト・オイヒ",j:"すわって",e:"🪑"},
+  {g:"Steht auf!",k:"シュテート・アウフ",j:"たって",e:"🧍"},
+  {g:"Hört zu!",k:"ヘールト・ツー",j:"きいて",e:"👂"},
+  {g:"Seid leise!",k:"ザイト・ライゼ",j:"しずかに",e:"🤫"},
+  {g:"Schaut her!",k:"シャウト・ヘア",j:"こっちを みて",e:"👀"},
+  {g:"Kommt her!",k:"コムト・ヘア",j:"こっちに きて",e:"👋"},
+  {g:"Macht die Bücher auf!",k:"マハト・ディ・ビューヒャー・アウフ",j:"ほんを ひらいて",e:"📖"},
+  {g:"Macht die Bücher zu!",k:"マハト・ディ・ビューヒャー・ツー",j:"ほんを とじて",e:"📕"},
+  {g:"Nehmt einen Stift!",k:"ネームト・アイネン・シュティフト",j:"えんぴつを もって",e:"✏️"},
+  {g:"Hände waschen!",k:"ヘンデ・ヴァッシェン",j:"てを あらって",e:"🧼"},
+  {g:"Räumt auf!",k:"ロイムト・アウフ",j:"かたづけて",e:"🧹"},
+  {g:"Zieht die Jacke an!",k:"ツィート・ディ・ヤッケ・アン",j:"ジャケットを きて",e:"🧥"},
+  {g:"Stellt euch an!",k:"シュテルト・オイヒ・アン",j:"ならんで",e:"🚶‍♀️🚶"},
+  {g:"Jetzt ist Pause.",k:"イェッツト・イスト・パウゼ",j:"やすみじかん だよ",e:"⏰"},
+  {g:"Gut gemacht!",k:"グート・ゲマハト",j:"よく できました",e:"👏"},
+  {g:"Es ist Zeit zu gehen.",k:"エス・イスト・ツァイト・ツー・ゲーエン",j:"かえる じかん",e:"🏠"},
+].map(p=>({...p,t:"せんせい"}));
+
+// かいわ: しつもん q → こたえ g（g/k/j は こたえ）
+const CONV = [
+  {q:"Wie heißt du?",qk:"ヴィー・ハイスト・ドゥ",qj:"なまえは？",g:"Ich heiße Rin.",k:"イッヒ・ハイセ・リン",j:"りんです",e:"👧"},
+  {q:"Wie alt bist du?",qk:"ヴィー・アルト・ビスト・ドゥ",qj:"なんさい？",g:"Ich bin sechs.",k:"イッヒ・ビン・ゼクス",j:"6さいです",e:"🎂"},
+  {q:"Wie geht's?",qk:"ヴィー・ゲーツ",qj:"げんき？",g:"Gut, danke!",k:"グート、ダンケ",j:"げんき、ありがとう",e:"😊"},
+  {q:"Woher kommst du?",qk:"ヴォーヘア・コムスト・ドゥ",qj:"どこから きたの？",g:"Aus Japan.",k:"アウス・ヤーパン",j:"にほんから",e:"🇯🇵"},
+  {q:"Wo wohnst du?",qk:"ヴォー・ヴォーンスト・ドゥ",qj:"どこに すんでるの？",g:"In Wien.",k:"イン・ヴィーン",j:"ウィーンに",e:"🏙️"},
+  {q:"Was ist das?",qk:"ヴァス・イスト・ダス",qj:"これ なに？",g:"Das ist ein Hund.",k:"ダス・イスト・アイン・フント",j:"いぬだよ",e:"🐶"},
+  {q:"Wer ist das?",qk:"ヴェア・イスト・ダス",qj:"これ だれ？",g:"Das ist meine Mama.",k:"ダス・イスト・マイネ・ママ",j:"わたしの ママ",e:"👩"},
+  {q:"Magst du Eis?",qk:"マークスト・ドゥ・アイス",qj:"アイス すき？",g:"Ja, sehr!",k:"ヤー、ゼーア",j:"うん、だいすき！",e:"🍦"},
+  {q:"Hast du Hunger?",qk:"ハスト・ドゥ・フンガー",qj:"おなか すいた？",g:"Ja, ich habe Hunger.",k:"ヤー、イッヒ・ハーベ・フンガー",j:"うん、すいた",e:"🍞"},
+  {q:"Willst du spielen?",qk:"ヴィルスト・ドゥ・シュピーレン",qj:"あそぶ？",g:"Ja, gerne!",k:"ヤー、ゲルネ",j:"うん、よろこんで！",e:"🎈"},
+  {q:"Was machst du?",qk:"ヴァス・マハスト・ドゥ",qj:"なに してるの？",g:"Ich male.",k:"イッヒ・マーレ",j:"えを かいてる",e:"🎨"},
+  {q:"Was ist deine Lieblingsfarbe?",qk:"ヴァス・イスト・ダイネ・リーブリングスファルベ",qj:"すきな いろは？",g:"Rosa!",k:"ローザ",j:"ピンク！",e:"🌸"},
+  {q:"Hast du ein Haustier?",qk:"ハスト・ドゥ・アイン・ハウスティーア",qj:"ペット いる？",g:"Nein, leider nicht.",k:"ナイン、ライダー・ニヒト",j:"ううん、いないの",e:"🙅"},
+  {q:"Tut es weh?",qk:"トゥート・エス・ヴェー",qj:"いたい？",g:"Ja, ein bisschen.",k:"ヤー、アイン・ビスヒェン",j:"うん、すこし",e:"🤕"},
+  {q:"Wie spät ist es?",qk:"ヴィー・シュペート・イスト・エス",qj:"いま なんじ？",g:"Es ist drei Uhr.",k:"エス・イスト・ドライ・ウーア",j:"3じだよ",e:"🕒"},
+  {q:"Danke schön!",qk:"ダンケ・シェーン",qj:"ありがとう！",g:"Bitte schön!",k:"ビッテ・シェーン",j:"どういたしまして",e:"🤲"},
+].map(p=>({...p,t:"かいわ"}));
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+let mastery={}; try{ mastery=JSON.parse(localStorage.getItem("deutsch_mastery")||"{}"); }catch(e){}
+const isMastered=o=>(mastery[o.g]||0)>=3;
+const baseWord=w=>w.g.replace(/^(der|die|das) /,"");
+const artOf=w=>{const m=w.g.match(/^(der|die|das) /);return m?m[1]:"";};
+const WORD_POOL=[...WORDS,...NUMBERS,...DAYS,...MONTHS];
+const THEMES=[...new Set(WORD_POOL.map(w=>w.t))];
+let kind="cards", sel="all", hint="first", withKana=true, withJp=true, withAns=true, pde=true, chosen=[];
+const allOpt=document.createElement("option"); allOpt.value="all"; allOpt.textContent="ぜんぶ"; $("theme").appendChild(allOpt);
+THEMES.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;$("theme").appendChild(o);});
+function head(title,sub){ const name=$("nm").value||""; const d=new Date(); const ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+  return `<div class="head"><div><h1>${title}</h1><div class="sub">${sub}</div></div><div class="nm">Name<span>${name}</span><br>Datum<span>${name?ds:""}</span></div></div>`; }
+function gen(){
+  if(kind==="phrase"){ chosen=({PHRASES,TEACHER,CONV})[$("pset").value].slice(); return render(); }
+  let pool=WORD_POOL.filter(w=> $("theme").value==="all" || w.t===$("theme").value);
+  pool=pool.filter(w=> sel==="all" || (sel==="done"?isMastered(w):!isMastered(w)));
+  if(!pool.length) pool=WORD_POOL;
+  chosen=shuffle(pool).slice(0,parseInt($("count").value,10)); render();
+}
+const show=w=>w.num?w.j:(w.e||"");
+function render(){
+  let h="";
+  if(kind==="cards"){
+    const per=12;
+    for(let p=0;p<chosen.length;p+=per){
+      h+=`<div class="sheet">${head("Wortkarten（ドイツご カード）","点線で きって、まんなかで おる")}<div class="cards">`;
+      chosen.slice(p,p+per).forEach(w=>{ const a=artOf(w);
+        h+=`<div class="cd"><div class="em">${show(w)}</div><div class="fold"></div><div class="de ${a?"art-"+a:""}">${w.g}</div>${withKana?`<div class="ka">${w.k}</div>`:""}${withJp&&!w.num?`<div class="jp">${w.j}</div>`:""}</div>`; });
+      h+=`</div></div>`;
+    }
+  } else if(kind==="write"){
+    const per=14;
+    for(let p=0;p<chosen.length;p+=per){
+      h+=`<div class="sheet">${head("Schreiben（かきとり）","えを みて ドイツごを かこう")}<div class="wrows">`;
+      chosen.slice(p,p+per).forEach((w,i)=>{ const g=w.g;
+        const inner = hint==="trace" ? `<span class="model">${g}</span>` : hint==="first" ? `<span class="first">${g[0]}</span>` : "";
+        h+=`<div class="wr"><span class="no">${p+i+1}</span><span class="em">${show(w)}</span><span class="jp">${w.num?"":w.j}</span><span class="line">${inner}</span>${withKana?`<span class="ka">${w.k}</span>`:""}</div>`; });
+      h+=`</div><div class="foot"><span>Alles geschafft? ⭐ ☆☆☆☆☆</span><span>Super gemacht!</span></div></div>`;
+    }
+    if(withAns){ h+=`<div class="sheet">${head("Lösungen（こたえ）","かきとり")}<div class="wrows">`;
+      chosen.forEach((w,i)=>{ h+=`<div class="wr"><span class="no">${i+1}</span><span class="em">${show(w)}</span><span class="jp">${w.num?"":w.j}</span><span class="line"><span class="ans">${w.g}</span></span></div>`; });
+      h+=`</div><div class="foot"><span>✂ おうちのひとが もっておく ページ</span><span></span></div></div>`; }
+  } else {
+    const per=10, title=$("pset").options[$("pset").selectedIndex].textContent;
+    for(let p=0;p<chosen.length;p+=per){
+      h+=`<div class="sheet">${head(title, pde?"よんで、いえたら ☑":"にほんごを みて ドイツごで いってみよう／かこう")}`;
+      chosen.slice(p,p+per).forEach(x=>{ const jp = x.q ? `${x.qj}<br><small style="color:#a66">${x.q}</small>` : x.j;
+        h+=`<div class="ph"><span class="em">${x.e}</span><span class="jp">${jp}</span>${pde?`<span class="de">${x.g}<small>${x.k}</small></span>`:`<span class="wline"></span>`}<span class="chk"></span></div>`; });
+      h+=`<div class="foot"><span>いえたら ☑　ぜんぶ できたら ⭐</span><span>Super gemacht!</span></div></div>`;
+    }
+  }
+  $("pages_out").innerHTML=h;
+  $("wordOpts").style.display = kind==="phrase"?"none":""; $("cardOpts").style.display = kind==="cards"?"":"none";
+  $("writeOpts").style.display = kind==="write"?"":"none"; $("phraseOpts").style.display = kind==="phrase"?"":"none";
+}
+document.querySelectorAll("[data-kind]").forEach(c=>c.onclick=()=>{ kind=c.dataset.kind; document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("on",x===c)); gen(); });
+document.querySelectorAll("[data-sel]").forEach(c=>c.onclick=()=>{ sel=c.dataset.sel; document.querySelectorAll("[data-sel]").forEach(x=>x.classList.toggle("on",x===c)); gen(); });
+document.querySelectorAll("[data-hint]").forEach(c=>c.onclick=()=>{ hint=c.dataset.hint; document.querySelectorAll("[data-hint]").forEach(x=>x.classList.toggle("on",x===c)); render(); });
+$("kanaChip").onclick=()=>{withKana=!withKana;$("kanaChip").classList.toggle("on",withKana);render();};
+$("jpChip").onclick=()=>{withJp=!withJp;$("jpChip").classList.toggle("on",withJp);render();};
+$("ansChip").onclick=()=>{withAns=!withAns;$("ansChip").classList.toggle("on",withAns);render();};
+$("pdeChip").onclick=()=>{pde=!pde;$("pdeChip").classList.toggle("on",pde);render();};
+["theme","count","pset"].forEach(id=>$(id).onchange=gen); $("nm").oninput=render; $("regen").onclick=gen; $("printBtn").onclick=()=>window.print();
+gen();
+</script>
+</body>
+</html>
