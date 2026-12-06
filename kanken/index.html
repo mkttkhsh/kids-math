@@ -129,8 +129,13 @@
     </div>
     <div class="setting"><div class="st">✏️ こたえの かきかた（ほんばんは PCに つないだ ペンタブで かきます）</div>
       <div class="opt">
-        <button id="padOff">ゆびで そのまま かく<small>わくの なかに じかに かく</small></button>
+        <button id="padOff">わくに そのまま かく<small>ゆび／Apple Pencil で わくの なかに じかに かく</small></button>
         <button id="padOn">ペンタブ れんしゅう<small>したの パッドに かくと、うえの わくに でる（てもとを みない れんしゅう）</small></button>
+      </div>
+      <div class="st" style="margin-top:10px">🖊 Apple Pencil を つかうとき</div>
+      <div class="opt">
+        <button id="penOff">ゆびも ペンも<small>どちらでも かける</small></button>
+        <button id="penOn">ペンだけ（てのひらを むし）<small>Apple Pencil だけ うけつける。てが ふれても せんが でない</small></button>
       </div></div>
     <div class="sec">だいもん べつに れんしゅう（10もんずつ）</div>
     <div class="secs" id="secs"></div>
@@ -234,6 +239,7 @@ function renderHome(){
 /* ============ 手書きキャンバス ============ */
 const CS=260, DPR=Math.min(2,window.devicePixelRatio||1);
 let padMode = localStorage.getItem("kanken_pad")==="1";
+let penOnly = localStorage.getItem("kanken_pen")==="1";
 function makeCanvas(wide){
   const w=wide?360:260;
   const wrap=document.createElement("div"); wrap.className="cbox"+(wide?" wide":"");
@@ -253,9 +259,14 @@ function makeCanvas(wide){
   // 入力元: ふつうは draw（わくに じかに）、ペンタブモードは pad（べつの ばしょ）
   const bind=(el)=>{
     const pos=e=>{const r=el.getBoundingClientRect();return [ (e.clientX-r.left)*(w/r.width), (e.clientY-r.top)*(CS/r.height) ];};
-    el.addEventListener("pointerdown",e=>{ e.preventDefault(); el.setPointerCapture(e.pointerId); begin(pos(e)); });
-    el.addEventListener("pointermove",e=>{ e.preventDefault(); move(pos(e)); });
-    el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end); el.addEventListener("pointerleave",()=>{ end(); cursor(null); });
+    const ignore=e=> penOnly && e.pointerType==="touch";   // ペンだけモード: てのひら・ゆびは むし
+    let activeId=null;
+    el.addEventListener("pointerdown",e=>{ if(ignore(e)) return; if(activeId!==null) return; e.preventDefault(); activeId=e.pointerId; try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      ctx.lineWidth = e.pointerType==="pen" ? 8 : 9; begin(pos(e)); });
+    el.addEventListener("pointermove",e=>{ if(ignore(e)) return; if(activeId!==null && e.pointerId!==activeId) return; e.preventDefault();
+      if(curS && e.pointerType==="pen" && e.pressure>0){ ctx.lineWidth = 5 + 6*Math.min(1,e.pressure); } move(pos(e)); });
+    const done=e=>{ if(activeId!==null && e && e.pointerId!==activeId) return; activeId=null; end(); };
+    el.addEventListener("pointerup",done); el.addEventListener("pointercancel",done); el.addEventListener("pointerleave",e=>{ if(e.pointerType==="pen" && !curS){ cursor(null); return; } done(e); cursor(null); });
   };
   if(padMode){ draw.style.pointerEvents="none"; const pad=document.createElement("div"); pad.className="pad"+(wide?" wide":""); pad.innerHTML=`<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="lab">ここに かく（うえの わくに でるよ）</div>`;
     // パッドの たてよこ比を わくと そろえる
@@ -451,7 +462,9 @@ $("onemore").onclick=()=>startQuiz(mode,secSel);
 $("toHome").onclick=()=>show("home");
 $("bookBtn").onclick=()=>{renderBook();show("book");};
 $("bookBack").onclick=()=>show("home");
-function renderPadBtns(){ $("padOn").classList.toggle("on",padMode); $("padOff").classList.toggle("on",!padMode); }
+function renderPadBtns(){ $("padOn").classList.toggle("on",padMode); $("padOff").classList.toggle("on",!padMode); $("penOn").classList.toggle("on",penOnly); $("penOff").classList.toggle("on",!penOnly); }
+$("penOn").onclick=()=>{ penOnly=true; localStorage.setItem("kanken_pen","1"); renderPadBtns(); };
+$("penOff").onclick=()=>{ penOnly=false; localStorage.setItem("kanken_pen","0"); renderPadBtns(); };
 $("padOn").onclick=()=>{ padMode=true; localStorage.setItem("kanken_pad","1"); renderPadBtns(); };
 $("padOff").onclick=()=>{ padMode=false; localStorage.setItem("kanken_pad","0"); renderPadBtns(); };
 renderPadBtns();
