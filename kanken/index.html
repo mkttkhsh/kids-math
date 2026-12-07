@@ -69,6 +69,7 @@
   .setting .opt button.on{background:#b23a48;color:#fff;border-color:#b23a48;}
   .setting .opt button small{display:block;font-size:11px;font-weight:700;opacity:.8;}
   .ctools button,.jbtn{font-size:15px;font-weight:900;padding:10px 12px;border-radius:12px;border:2px solid #ffd3dc;background:#fff;color:#b23a48;cursor:pointer;}
+  .ctools button.padtg{font-size:12px;color:#567;border-color:#cdd6e0;background:#f6f8fa;margin-top:6px;}
   .cnt{font-size:13px;font-weight:900;color:#567;min-height:18px;}
   .cnt.ok{color:#1f9d55;} .cnt.ng{color:#e07a3a;}
   .judge{display:flex;gap:12px;justify-content:center;margin-top:8px;}
@@ -127,7 +128,7 @@
       <div class="mode" data-mode="write10"><div class="em">🖊</div><div class="tt">かきとり 10もん</div><div class="dd">ぶんの □に かん字を かく</div></div>
       <div class="mode" data-mode="read10"><div class="em">👀</div><div class="tt">よみ 10もん</div><div class="dd">かん字の よみを ひらがなで かく</div></div>
     </div>
-    <div class="setting"><div class="st">✏️ こたえの かきかた（ほんばんは PCに つないだ ペンタブで かきます）</div>
+    <div class="setting"><div class="st">✏️ テストの こたえの かきかた（ほんばんは PCに つないだ ペンタブで かきます。かきじゅん れんしゅうは いつも わくに じかに かきます）</div>
       <div class="opt">
         <button id="padOff">わくに そのまま かく<small>ゆび／Apple Pencil で わくの なかに じかに かく</small></button>
         <button id="padOn">ペンタブ れんしゅう<small>したの パッドに かくと、うえの わくに でる（てもとを みない れんしゅう）</small></button>
@@ -240,7 +241,7 @@ function renderHome(){
 const CS=260, DPR=Math.min(2,window.devicePixelRatio||1);
 let padMode = localStorage.getItem("kanken_pad")==="1";
 let penOnly = localStorage.getItem("kanken_pen")==="1";
-function makeCanvas(wide){
+function makeCanvas(wide, direct){
   const w=wide?360:260;
   const wrap=document.createElement("div"); wrap.className="cbox"+(wide?" wide":"");
   wrap.innerHTML=`<canvas class="under"></canvas><canvas class="draw"></canvas><canvas class="over"></canvas><canvas class="cur"></canvas>`;
@@ -268,7 +269,7 @@ function makeCanvas(wide){
     const done=e=>{ if(activeId!==null && e && e.pointerId!==activeId) return; activeId=null; end(); };
     el.addEventListener("pointerup",done); el.addEventListener("pointercancel",done); el.addEventListener("pointerleave",e=>{ if(e.pointerType==="pen" && !curS){ cursor(null); return; } done(e); cursor(null); });
   };
-  if(padMode){ draw.style.pointerEvents="none"; const pad=document.createElement("div"); pad.className="pad"+(wide?" wide":""); pad.innerHTML=`<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="lab">ここに かく（うえの わくに でるよ）</div>`;
+  if(padMode && !direct){ draw.style.pointerEvents="none"; const pad=document.createElement("div"); pad.className="pad"+(wide?" wide":""); pad.innerHTML=`<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="lab">ここに かく（うえの わくに でるよ）</div>`;
     // パッドの たてよこ比を わくと そろえる
     const pw = wide?420:340; pad.style.width=pw+"px"; pad.style.height=Math.round(pw*CS/w)+"px"; wrap.pad=pad; bind(pad); }
   else bind(draw);
@@ -289,12 +290,14 @@ function makeCanvas(wide){
   wrap.clearModel=()=>over.getContext("2d").clearRect(0,0,w,CS);
   return wrap;
 }
-function canvasBlock(target, isKanjiAns){
+function canvasBlock(target, isKanjiAns, direct){
   const wide = [...target].length>=2;
-  const cv=makeCanvas(wide);
+  const cv=makeCanvas(wide, direct);
   const tools=document.createElement("div"); tools.className="ctools";
-  tools.innerHTML=`<button data-a="undo">↩ ひとつ もどす</button><button data-a="clear">🗑 ぜんぶ けす</button><div class="cnt" id="cnt"></div>`;
+  tools.innerHTML=`<button data-a="undo">↩ ひとつ もどす</button><button data-a="clear">🗑 ぜんぶ けす</button><div class="cnt" id="cnt"></div>`
+    + (direct ? "" : `<button data-a="pad" class="padtg">${padMode?"✏️ わくに じかに かく":"🖥 パッドで かく（ペンタブ）"}</button>`);
   tools.querySelector('[data-a=undo]').onclick=()=>cv.undo(); tools.querySelector('[data-a=clear]').onclick=()=>cv.clear();
+  const pt=tools.querySelector('[data-a=pad]'); if(pt) pt.onclick=()=>{ padMode=!padMode; localStorage.setItem("kanken_pad",padMode?"1":"0"); if(typeof nextQ==="function" && cur && !judged){ nextQ(); } };
   const need = isKanjiAns ? [...target].reduce((s,c)=>s+(KVG[c]?KVG[c].length:0),0) : 0;
   cv.onstroke=n=>{ const el=tools.querySelector("#cnt"); if(!el) return; if(isKanjiAns){ el.textContent=`かくすう ${n} / ${need}`; el.className="cnt"+(n===need?" ok":n>need?" ng":""); } else el.textContent=n?`${n}かく`:""; };
   const wrap=document.createElement("div"); wrap.className="cwrap"; wrap.appendChild(cv); wrap.appendChild(tools); if(cv.pad) wrap.appendChild(cv.pad);
@@ -430,12 +433,12 @@ function renderStroke(){
     animate(); $("sbtns").innerHTML=`<button class="again" id="re">🔁 もういちど</button><button class="next" id="go">② なぞる ▶</button><button class="again" id="bk">← いちらん</button>`;
     $("re").onclick=animate; $("go").onclick=()=>{sstep=2;renderStroke();}; $("bk").onclick=()=>{show("stroke");renderGrid();};
   } else if(sstep===2){
-    const cb=canvasBlock(sk,true); cb.cv.faint(sk); body.appendChild(cb.wrap);
+    const cb=canvasBlock(sk,true,true); cb.cv.faint(sk); body.appendChild(cb.wrap);
     const tip=document.createElement("div"); tip.className="inst"; tip.textContent="うすい じを じゅんばんどおりに なぞろう"; body.insertBefore(tip,body.firstChild);
     $("sbtns").innerHTML=`<button class="again" id="bk">← ① みる</button><button class="next" id="go">③ みないで かく ▶</button>`;
     $("bk").onclick=()=>{sstep=1;renderStroke();}; $("go").onclick=()=>{ if(cb.cv.count()<cb.need){ $("smsg").textContent=`まだ ${cb.need-cb.cv.count()}かく のこってるよ`; $("smsg").className="msg soft"; return;} sstep=3; renderStroke(); };
   } else {
-    const cb=canvasBlock(sk,true); body.appendChild(cb.wrap);
+    const cb=canvasBlock(sk,true,true); body.appendChild(cb.wrap);
     const tip=document.createElement("div"); tip.className="inst"; tip.textContent="お手本を みないで かいてみよう"; body.insertBefore(tip,body.firstChild);
     $("sbtns").innerHTML=`<button class="reveal" id="rv">こたえを みる</button><button class="again" id="bk">← ② なぞる</button>`;
     $("bk").onclick=()=>{sstep=2;renderStroke();};
