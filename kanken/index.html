@@ -57,7 +57,8 @@
   .ctools{display:flex;flex-direction:column;gap:8px;}
   .pad{flex-basis:100%;margin:6px auto 0;width:340px;height:230px;border-radius:14px;background:#e9edf2;border:3px solid #b9c4d0;touch-action:none;position:relative;cursor:crosshair;}
   .pad.wide{width:420px;height:200px;}
-  .pad .lab{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-size:15px;font-weight:900;color:#9aa6b4;pointer-events:none;}
+  .pad canvas.pc{position:absolute;left:0;top:0;pointer-events:none;}
+  .pad .lab{position:absolute;left:0;right:0;bottom:6px;font-size:12px;font-weight:900;color:#9aa6b4;pointer-events:none;}
   .pad .corner{position:absolute;width:14px;height:14px;border:2px solid #9aa6b4;}
   .pad .tl{left:6px;top:6px;border-right:none;border-bottom:none;} .pad .tr{right:6px;top:6px;border-left:none;border-bottom:none;}
   .pad .bl{left:6px;bottom:6px;border-right:none;border-top:none;} .pad .br{right:6px;bottom:6px;border-left:none;border-top:none;}
@@ -131,7 +132,7 @@
     <div class="setting"><div class="st">✏️ テストの こたえの かきかた（ほんばんは PCに つないだ ペンタブで かきます。かきじゅん れんしゅうは いつも わくに じかに かきます）</div>
       <div class="opt">
         <button id="padOff">わくに そのまま かく<small>ゆび／Apple Pencil で わくの なかに じかに かく</small></button>
-        <button id="padOn">ペンタブ れんしゅう<small>したの パッドに かくと、うえの わくに でる（てもとを みない れんしゅう）</small></button>
+        <button id="padOn">ペンタブ れんしゅう<small>したの パッドに かく。1かく ごとに うえの わくに うつる</small></button>
       </div>
       <div class="st" style="margin-top:10px">🖊 Apple Pencil を つかうとき</div>
       <div class="opt">
@@ -254,26 +255,34 @@ function makeCanvas(wide, direct){
   const strokes=[]; let curS=null;
   const cc=curC.getContext("2d");
   const cursor=(p,down)=>{ cc.clearRect(0,0,w,CS); if(!p) return; cc.strokeStyle=down?"rgba(178,58,72,.9)":"rgba(90,110,140,.8)"; cc.lineWidth=1.5; cc.beginPath(); cc.moveTo(p[0]-12,p[1]); cc.lineTo(p[0]+12,p[1]); cc.moveTo(p[0],p[1]-12); cc.lineTo(p[0],p[1]+12); cc.stroke(); cc.beginPath(); cc.arc(p[0],p[1],4,0,Math.PI*2); cc.stroke(); };
-  const begin=p=>{ curS=[p]; ctx.beginPath(); ctx.moveTo(...p); cursor(p,true); };
-  const move=p=>{ if(!curS){ cursor(p,false); return; } curS.push(p); ctx.lineTo(...p); ctx.stroke(); ctx.beginPath(); ctx.moveTo(...p); cursor(p,true); };
-  const end=()=>{ if(!curS) return; if(curS.length===1){ ctx.lineTo(curS[0][0]+0.5,curS[0][1]+0.5); ctx.stroke(); } strokes.push(curS); curS=null; cursor(null); wrap.onstroke&&wrap.onstroke(strokes.length); };
+  // ペンタブモードでは pctx（パッド）に書いている線を出し、1画おわるごとに ctx（上の枠）へ うつす
+  let pctx=null, pscale=1;
+  const live=()=> pctx||ctx;
+  const begin=p=>{ curS=[p]; const c=live(); c.beginPath(); c.moveTo(...p); cursor(p,true); };
+  const move=p=>{ if(!curS){ cursor(p,false); return; } curS.push(p); const c=live(); c.lineTo(...p); c.stroke(); c.beginPath(); c.moveTo(...p); cursor(p,true); };
+  const end=()=>{ if(!curS) return; const c=live(); if(curS.length===1){ c.lineTo(curS[0][0]+0.5,curS[0][1]+0.5); c.stroke(); } strokes.push(curS); curS=null; cursor(null);
+    if(pctx) wrap.redraw();   // 上の枠に はんえい
+    wrap.onstroke&&wrap.onstroke(strokes.length); };
   // 入力元: ふつうは draw（わくに じかに）、ペンタブモードは pad（べつの ばしょ）
   const bind=(el)=>{
     const pos=e=>{const r=el.getBoundingClientRect();return [ (e.clientX-r.left)*(w/r.width), (e.clientY-r.top)*(CS/r.height) ];};
     const ignore=e=> penOnly && e.pointerType==="touch";   // ペンだけモード: てのひら・ゆびは むし
     let activeId=null;
     el.addEventListener("pointerdown",e=>{ if(ignore(e)) return; if(activeId!==null) return; e.preventDefault(); activeId=e.pointerId; try{ el.setPointerCapture(e.pointerId); }catch(_){}
-      ctx.lineWidth = e.pointerType==="pen" ? 8 : 9; begin(pos(e)); });
+      ctx.lineWidth = e.pointerType==="pen" ? 8 : 9; if(pctx) pctx.lineWidth=ctx.lineWidth; begin(pos(e)); });
     el.addEventListener("pointermove",e=>{ if(ignore(e)) return; if(activeId!==null && e.pointerId!==activeId) return; e.preventDefault();
-      if(curS && e.pointerType==="pen" && e.pressure>0){ ctx.lineWidth = 5 + 6*Math.min(1,e.pressure); } move(pos(e)); });
+      if(curS && e.pointerType==="pen" && e.pressure>0){ ctx.lineWidth = 5 + 6*Math.min(1,e.pressure); if(pctx) pctx.lineWidth=ctx.lineWidth; } move(pos(e)); });
     const done=e=>{ if(activeId!==null && e && e.pointerId!==activeId) return; activeId=null; end(); };
     el.addEventListener("pointerup",done); el.addEventListener("pointercancel",done); el.addEventListener("pointerleave",e=>{ if(e.pointerType==="pen" && !curS){ cursor(null); return; } done(e); cursor(null); });
   };
-  if(padMode && !direct){ draw.style.pointerEvents="none"; const pad=document.createElement("div"); pad.className="pad"+(wide?" wide":""); pad.innerHTML=`<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="lab">ここに かく（うえの わくに でるよ）</div>`;
-    // パッドの たてよこ比を わくと そろえる
-    const pw = wide?420:340; pad.style.width=pw+"px"; pad.style.height=Math.round(pw*CS/w)+"px"; wrap.pad=pad; bind(pad); }
+  if(padMode && !direct){ draw.style.pointerEvents="none"; const pad=document.createElement("div"); pad.className="pad"+(wide?" wide":""); pad.innerHTML=`<canvas class="pc"></canvas><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="lab">ここに かく → 1かく ごとに うえの わくに うつるよ</div>`;
+    // パッドの たてよこ比を わくと そろえ、おなじ座標系（w×CS）で かけるように スケール
+    const pw = wide?420:340, ph=Math.round(pw*CS/w); pad.style.width=pw+"px"; pad.style.height=ph+"px";
+    const pc=pad.querySelector("canvas.pc"); pc.width=pw*DPR; pc.height=ph*DPR; pc.style.width=pw+"px"; pc.style.height=ph+"px";
+    pscale=pw/w; pctx=pc.getContext("2d"); pctx.scale(DPR*pscale,DPR*pscale); pctx.lineWidth=9; pctx.lineCap="round"; pctx.lineJoin="round"; pctx.strokeStyle="#1a1a2e";
+    wrap.pad=pad; bind(pad); }
   else bind(draw);
-  wrap.redraw=()=>{ ctx.clearRect(0,0,w,CS); strokes.forEach(s=>{ ctx.beginPath(); ctx.moveTo(...s[0]); s.forEach(p=>ctx.lineTo(...p)); if(s.length===1) ctx.lineTo(s[0][0]+0.5,s[0][1]+0.5); ctx.stroke(); }); };
+  wrap.redraw=()=>{ [ctx,pctx].filter(Boolean).forEach(c=>{ c.clearRect(0,0,w,CS); strokes.forEach(s=>{ c.beginPath(); c.moveTo(...s[0]); s.forEach(p=>c.lineTo(...p)); if(s.length===1) c.lineTo(s[0][0]+0.5,s[0][1]+0.5); c.stroke(); }); }); };
   wrap.undo=()=>{ strokes.pop(); wrap.redraw(); wrap.onstroke&&wrap.onstroke(strokes.length); };
   wrap.clear=()=>{ strokes.length=0; wrap.redraw(); wrap.onstroke&&wrap.onstroke(0); };
   wrap.count=()=>strokes.length;
