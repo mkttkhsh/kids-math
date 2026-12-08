@@ -16,8 +16,8 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
   .land{max-width:760px;margin:0 auto 22px;padding:14px 14px 16px;border-radius:24px;background:rgba(255,255,255,.55);text-align:left;}
   .land h2{font-size:19px;margin:0 0 10px 4px;}
-  .land.math h2{color:#1f7a5a;} .land.kokugo h2{color:#d9486b;} .land.world h2{color:#6a3fc9;}
-  .land.math .card .title{color:#1f7a5a;} .land.kokugo .card .title{color:#d9486b;} .land.world .card .title{color:#6a3fc9;}
+  .land.math h2{color:#1f7a5a;} .land.kokugo h2{color:#d9486b;} .land.world h2{color:#6a3fc9;} .land.kimochi h2{color:#c0397a;}
+  .land.math .card .title{color:#1f7a5a;} .land.kokugo .card .title{color:#d9486b;} .land.world .card .title{color:#6a3fc9;} .land.kimochi .card .title{color:#c0397a;}
   a.card{display:block;text-decoration:none;background:#fff;border-radius:22px;padding:20px 16px;text-align:center;
     box-shadow:0 4px 14px rgba(0,0,0,.08);transition:transform .1s, box-shadow .1s;color:#234;}
   a.card:active{transform:translateY(3px);box-shadow:0 2px 6px rgba(0,0,0,.1);}
@@ -101,6 +101,17 @@
         <div class="emoji">🎼</div>
         <div class="title">おんぷ あそび</div>
         <div class="desc">ごせんふを よむ・かく・ひく</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="land kimochi">
+    <h2>💗 きもち ランド</h2>
+    <div class="grid">
+      <a class="card" href="./kimochi/">
+        <div class="emoji">🎪</div>
+        <div class="title">きもち クエスト</div>
+        <div class="desc">こまってる ひとの きもちを よんで ゲートを ひらく（AI と はなす・ドイツご も）</div>
       </a>
     </div>
   </section>

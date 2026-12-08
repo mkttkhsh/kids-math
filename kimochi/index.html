@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="きもちクエスト">
+<title>きもち クエスト</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;color:#2b2550;
+    background:linear-gradient(160deg,#fff0f6,#eee9ff 55%,#e6f7ff);min-height:100vh;text-align:center;
+    padding:18px 14px 40px;user-select:none;}
+  h1{font-size:28px;color:#7b3fc9;margin:6px 0 2px;}
+  .lead{color:#8a7aa8;font-size:14px;margin:0 0 16px;}
+  .hide{display:none!important;}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .pill{display:inline-block;background:#fff;border-radius:999px;padding:9px 16px;font-weight:900;color:#7b3fc9;
+    box-shadow:0 3px 10px rgba(0,0,0,.08);font-size:15px;border:3px solid transparent;}
+  .pill.on{border-color:#ff6fa8;background:#fff4f9;}
+  .pill.small{padding:6px 12px;font-size:13px;}
+  .btn{display:inline-block;border:none;border-radius:22px;padding:16px 28px;font-size:21px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#ff6fa8,#b56cff);box-shadow:0 5px 0 #a24b7d;cursor:pointer;font-family:inherit;}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a24b7d;}
+  .btn.sub{background:linear-gradient(135deg,#59b3ff,#5fd0a8);box-shadow:0 5px 0 #2d7fb0;font-size:17px;padding:12px 20px;}
+  .btn.sub:active{box-shadow:0 1px 0 #2d7fb0;}
+  .btn.ghost{background:#fff;color:#7b3fc9;box-shadow:0 4px 0 #d9c9f3;font-size:16px;padding:11px 18px;}
+  .btn.ghost:active{box-shadow:0 1px 0 #d9c9f3;}
+  .btn[disabled]{opacity:.45;pointer-events:none;}
+  .card{background:#fff;border-radius:26px;padding:18px 16px;box-shadow:0 6px 18px rgba(80,40,120,.10);max-width:620px;margin:0 auto 14px;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:0 auto 10px;}
+  .topbar .back{background:#fff;border:none;border-radius:14px;padding:8px 12px;font-size:15px;font-weight:900;color:#7b3fc9;box-shadow:0 2px 6px rgba(0,0,0,.08);font-family:inherit;}
+  .gates{display:flex;gap:6px;justify-content:center;font-size:22px;}
+  .gates span{opacity:.35;filter:grayscale(1);transition:all .3s;}
+  .gates span.done{opacity:1;filter:none;}
+  .gates span.now{opacity:1;filter:none;transform:scale(1.25);}
+  .place{font-size:17px;font-weight:900;color:#7b3fc9;margin:6px 0 2px;}
+  .hearts{font-size:28px;letter-spacing:3px;}
+  .hearts .pop{display:inline-block;animation:beat .6s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes beat{0%{transform:scale(.4)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
+  .who{display:flex;align-items:flex-start;gap:12px;text-align:left;margin-top:8px;}
+  .who .face{font-size:64px;line-height:1;flex:0 0 auto;transition:transform .3s;}
+  .who .face.happy{animation:bounce .8s ease;}
+  @keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-6deg)}70%{transform:translateY(-4px) rotate(4deg)}}
+  .bubble{position:relative;background:#f6f0ff;border-radius:20px;padding:14px 16px;font-size:21px;line-height:1.55;flex:1;min-height:70px;}
+  .bubble:before{content:"";position:absolute;left:-12px;top:22px;border:8px solid transparent;border-right-color:#f6f0ff;border-left:0;}
+  .bubble .de{font-size:22px;font-weight:900;color:#2b2550;}
+  .bubble .ja-sub{font-size:14px;color:#8a7aa8;margin-top:6px;}
+  .bubble .name{font-size:13px;color:#8a7aa8;margin-bottom:4px;}
+  .bubble .replay{position:absolute;right:10px;bottom:6px;font-size:18px;opacity:.6;}
+  .narr{margin:12px auto 0;max-width:620px;background:#fff8e1;border-radius:16px;padding:10px 14px;font-size:16px;color:#8a6d00;min-height:40px;}
+  .narr b{color:#d9486b;}
+  .me{display:flex;justify-content:flex-end;max-width:620px;margin:10px auto 0;}
+  .me .mb{background:#dff5ff;border-radius:18px;padding:10px 14px;font-size:17px;max-width:80%;text-align:left;}
+  .choices{display:flex;flex-direction:column;gap:10px;max-width:620px;margin:14px auto 0;}
+  .choice{background:#fff;border:3px solid #e3d9fa;border-radius:20px;padding:14px 16px;font-size:19px;font-weight:900;color:#2b2550;
+    text-align:left;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #e3d9fa;display:flex;gap:10px;align-items:center;}
+  .choice:active{transform:translateY(3px);box-shadow:none;}
+  .choice .n{flex:0 0 auto;font-size:22px;}
+  .choice .t .s{display:block;font-size:13px;color:#8a7aa8;font-weight:500;margin-top:2px;}
+  .microw{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap;}
+  .mic{width:84px;height:84px;border-radius:50%;border:none;font-size:40px;background:linear-gradient(135deg,#ff6fa8,#ff9a62);color:#fff;box-shadow:0 5px 0 #c0486f;cursor:pointer;}
+  .mic.listening{animation:pulse 1s infinite;background:linear-gradient(135deg,#ff3b3b,#ff6fa8);}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  .mictext{font-size:14px;color:#8a7aa8;}
+  .heard{max-width:620px;margin:10px auto 0;background:#fff;border-radius:16px;padding:12px;font-size:18px;}
+  .heard .btns{margin-top:8px;}
+  .typein{display:flex;gap:8px;max-width:620px;margin:10px auto 0;}
+  .typein input{flex:1;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid #e3d9fa;font-family:inherit;}
+  .think{font-size:16px;color:#8a7aa8;margin-top:14px;}
+  .think .dots:after{content:"…";animation:dots 1.2s steps(3) infinite;}
+  @keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+  .err{background:#ffe9e9;color:#b00020;border-radius:14px;padding:10px 14px;font-size:15px;max-width:620px;margin:10px auto;}
+  .big{font-size:96px;line-height:1.1;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both;}
+  @keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+  .badge{display:inline-block;background:#fff4f9;border:2px solid #ffb3d1;border-radius:999px;padding:6px 12px;font-weight:900;color:#d9486b;margin:4px;font-size:15px;}
+  .skills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;}
+  .skill{background:#f6f0ff;border-radius:18px;padding:10px 12px;min-width:110px;}
+  .skill .e{font-size:30px;} .skill .k{font-weight:900;font-size:15px;} .skill .c{font-size:22px;color:#7b3fc9;font-weight:900;}
+  .conf{position:fixed;top:-40px;font-size:28px;animation:fall linear forwards;pointer-events:none;z-index:9;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.9}}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:480px;margin:12px auto;}
+  .grid .s{font-size:36px;background:#fff;border-radius:14px;padding:8px 0;box-shadow:0 2px 6px rgba(0,0,0,.06);}
+  .grid .s.empty{background:rgba(255,255,255,.4);box-shadow:none;color:#ccc;}
+  .lv{display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto 14px;}
+  .lvb{background:#fff;border:3px solid #e3d9fa;border-radius:18px;padding:12px 14px;text-align:left;font-family:inherit;cursor:pointer;}
+  .lvb.on{border-color:#ff6fa8;background:#fff4f9;}
+  .lvb b{font-size:18px;color:#7b3fc9;} .lvb span{display:block;font-size:13px;color:#8a7aa8;margin-top:2px;}
+  .parent{text-align:left;font-size:15px;line-height:1.7;color:#333;}
+  .parent h3{font-size:16px;color:#7b3fc9;margin:14px 0 4px;}
+  .parent .meta{font-size:12px;color:#999;}
+  .parent ul{margin:4px 0;padding-left:20px;}
+  .set{text-align:left;font-size:15px;color:#333;line-height:1.6;}
+  .set label{display:block;font-weight:900;margin-top:14px;color:#7b3fc9;}
+  .set input,.set select{width:100%;font-size:16px;padding:10px;border-radius:12px;border:2px solid #e3d9fa;font-family:inherit;margin-top:4px;}
+  .set small{color:#777;font-size:12px;}
+  .set .ok{color:#1f7a5a;font-weight:900;} .set .ng{color:#b00020;font-weight:900;}
+  .foot{margin-top:28px;font-size:12px;color:#aaa;}
+  .toggle{display:inline-flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 3px 10px rgba(0,0,0,.08);}
+  .toggle button{border:none;background:transparent;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:900;color:#8a7aa8;font-family:inherit;}
+  .toggle button.on{background:linear-gradient(135deg,#ff6fa8,#b56cff);color:#fff;}
+  .gateanim{font-size:60px;letter-spacing:-6px;}
+  .gateanim .l,.gateanim .r{display:inline-block;transition:transform 1s ease;}
+  .open .l{transform:translateX(-50px) rotate(-20deg);} .open .r{transform:translateX(50px) rotate(20deg);}
+</style>
+</head>
+<body>
+
+<!-- ===================== ホーム ===================== -->
+<section id="home">
+  <h1>🎪 きもち クエスト</h1>
+  <p class="lead">きもちランドの みんなは、なにか こまっているよ。<br>きもちを よんで、ゲートを ひらこう！</p>
+
+  <div class="row" style="margin-bottom:14px">
+    <div class="toggle" id="langTog">
+      <button data-l="ja" class="on">🇯🇵 にほんご</button>
+      <button data-l="de">🇦🇹 Deutsch</button>
+    </div>
+  </div>
+
+  <div class="lv" id="lvWrap"></div>
+
+  <button class="btn" id="playBtn">▶ あそぶ（5ステージ）</button>
+
+  <div class="row" style="margin-top:18px">
+    <span class="pill" id="bookBtn">📒 シールちょう <b id="bookN">0</b></span>
+    <span class="pill" id="parentBtn">👪 おうちのひとへ</span>
+    <span class="pill" id="setBtn">⚙️ せってい</span>
+  </div>
+  <p class="foot" id="keyState"></p>
+</section>
+
+<!-- ===================== あそぶ ===================== -->
+<section id="play" class="hide">
+  <div class="topbar">
+    <button class="back" id="quitBtn">← やめる</button>
+    <div class="gates" id="gates"></div>
+    <div class="hearts" id="hearts"></div>
+  </div>
+  <div class="place" id="place"></div>
+  <div class="card">
+    <div class="who">
+      <div class="face" id="face">🐰</div>
+      <div class="bubble" id="bubble"></div>
+    </div>
+  </div>
+  <div class="narr" id="narr"></div>
+  <div class="me hide" id="meRow"><div class="mb" id="meText"></div></div>
+
+  <div id="answerArea">
+    <div class="choices" id="choices"></div>
+    <div class="microw" id="micRow">
+      <button class="mic" id="micBtn">🎤</button>
+      <div class="mictext" id="micText">マイクを おして、はなしてね</div>
+    </div>
+    <div class="heard hide" id="heard">
+      <div id="heardText"></div>
+      <div class="btns row"><button class="btn sub" id="sendHeard">これで おくる ✓</button><button class="btn ghost" id="redoHeard">もういちど 🎤</button></div>
+    </div>
+    <div class="typein hide" id="typein"><input id="typeInput" placeholder="ここに かいても いいよ"><button class="btn sub" id="typeSend">おくる</button></div>
+  </div>
+  <div class="think hide" id="think">🤔 かんがえてるよ<span class="dots"></span></div>
+  <div class="err hide" id="err"></div>
+  <div class="hide" id="clearBox" style="margin-top:14px">
+    <div class="gateanim" id="gateAnim"><span class="l">🚪</span><span class="r">🚪</span></div>
+    <div id="clearSkill"></div>
+    <button class="btn" id="nextBtn">つぎの ところへ →</button>
+  </div>
+</section>
+
+<!-- ===================== けっか ===================== -->
+<section id="result" class="hide">
+  <h1>🎉 ぜんぶ ひらいた！</h1>
+  <div class="big" id="newsticker"></div>
+  <div class="lead" id="stickerText"></div>
+  <div class="card">
+    <div style="font-weight:900;color:#7b3fc9">きょう つかった きもちスキル</div>
+    <div class="skills" id="skillTally"></div>
+    <div id="bestLine" style="font-size:15px;color:#555"></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="againBtn">もういっかい</button>
+    <button class="btn sub" id="parentCardBtn">👪 おうちのひとへ</button>
+    <button class="btn ghost" id="homeBtn">ホーム</button>
+  </div>
+</section>
+
+<!-- ===================== シールちょう ===================== -->
+<section id="book" class="hide">
+  <div class="topbar"><button class="back" data-home>← もどる</button><div></div><div></div></div>
+  <h1>📒 シールちょう</h1>
+  <p class="lead" id="bookCount"></p>
+  <div class="grid" id="bookGrid"></div>
+</section>
+
+<!-- ===================== おうちのひとへ ===================== -->
+<section id="parent" class="hide">
+  <div class="topbar"><button class="back" data-home>← もどる</button><div></div><div></div></div>
+  <h1>👪 おうちのひとへ</h1>
+  <div class="card parent" id="parentBody"></div>
+</section>
+
+<!-- ===================== せってい ===================== -->
+<section id="settings" class="hide">
+  <div class="topbar"><button class="back" data-home>← もどる</button><div></div><div></div></div>
+  <h1>⚙️ 設定（おうちの人用）</h1>
+  <div class="card set">
+    <label>Gemini API キー</label>
+    <input id="keyInput" type="password" placeholder="AIza…" autocomplete="off">
+    <small>Google AI Studio で取得したキー。この iPad の中（localStorage）にだけ保存され、サーバーには送りません。空にすると「AI なし おためし」で動きます。</small>
+    <div class="row" style="justify-content:flex-start;margin-top:8px">
+      <button class="btn ghost" id="showKey">👁 表示</button>
+      <button class="btn sub" id="testKey">接続テスト</button>
+      <span id="testResult" style="align-self:center"></span>
+    </div>
+    <label>モデル</label>
+    <select id="modelSel">
+      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（はやい・安い・既定）</option>
+      <option value="gemini-3.5-flash">gemini-3.5-flash（すこし賢い）</option>
+      <option value="gemini-flash-lite-latest">gemini-flash-lite-latest</option>
+      <option value="gemini-flash-latest">gemini-flash-latest</option>
+    </select>
+    <label>日本語の声</label>
+    <select id="voiceJa"></select>
+    <label>ドイツ語の声</label>
+    <select id="voiceDe"></select>
+    <label>話す速さ</label>
+    <select id="rateSel"><option value="0.9">ふつう</option><option value="0.75">ゆっくり</option><option value="1.0">はやめ</option></select>
+    <label>遊び方のメモ</label>
+    <small>
+      1 セッション 5 ステージ（約 10 分）。キャラは「ほんとうに ほしいこと」を直接は言いません。
+      子どもが「きく（質問する）」「きづく（気持ちを当てる）」「おもいやる（なぐさめる）」「くふうする（解決を考える）」を見せるとハートが増え、3 つでゲートが開きます。
+      失敗はありません。6 ターン目までに必ず開くので、正解探しではなく「相手の立場で考える回数」を褒めてください。<br>
+      3 ステージ目あたりで一緒に「この子、ほんとは なにが したかったんだろう？」と話すのがおすすめです。
+    </small>
+  </div>
+</section>
+
+<script>
+/* ============ シナリオ ============
+   lv: 0 やさしい / 1 ふつう / 2 むずかしい
+   intro: キャラの最初のことば（こども向け・ひらがな）
+   hidden: ほんとうの きもち／ほしいこと（LLM だけに渡す）
+   goal:   ゲートが ひらく 条件（LLM だけに渡す）
+   starters: さいしょの 3 つの えらびかた
+   de: ドイツ語モード用（intro / starters）
+*/
+const SCENARIOS=[
+ // ---- やさしい ----
+ {id:"e1",lv:0,place:"🎠 メリーゴーランド",face:"🐰",who:"うさぎの ミミ",
+  intro:"メリーゴーランドに のりたいなあ…。でも… うーん。",
+  hidden:"おうまが たかくて、ひとりで のるのが こわい。だれかが いっしょに のってくれたら のれる。",
+  goal:"いっしょに のろうと さそう、または『こわいんだね』と きもちに よりそってから はげます。",
+  starters:["どうしたの？","いっしょに のろうか？","はやく のろうよ！"],
+  de:{intro:"Ich möchte Karussell fahren… aber… hm.",starters:["Was ist los?","Fahren wir zusammen?","Komm, schnell!"]}},
+ {id:"e2",lv:0,place:"🍦 アイスやさん",face:"🐻",who:"くまの ボンボン",
+  intro:"ぼくの アイス… ぽとん。おちちゃった…。",
+  hidden:"とても かなしい。あたらしい アイスが ほしいけど、おかねが もう ない。まず なぐさめて ほしい。",
+  goal:"『かなしいね』と なぐさめたうえで、はんぶん わける・いっしょに おみせに いく など なにか してあげる。",
+  starters:["だいじょうぶ？","かなしいね…","はんぶん あげるよ"],
+  de:{intro:"Mein Eis… plumps. Es ist runtergefallen…",starters:["Alles gut?","Das ist traurig…","Ich teile mit dir!"]}},
+ {id:"e3",lv:0,place:"🎡 かんらんしゃ",face:"🐧",who:"ペンギンの ピピ",
+  intro:"おかあさんが いない…。どこに いったんだろう。",
+  hidden:"まいごに なって こわい。ひとりに なりたくない。いっしょに さがす か、かかりの ひとの ところへ つれていって ほしい。",
+  goal:"『こわかったね』と よりそい、いっしょに さがす／かかりの ひとに いく を ていあんする。",
+  starters:["こわかったね","いっしょに さがそう","かかりの ひとに いこう"],
+  de:{intro:"Meine Mama ist nicht da… Wo ist sie?",starters:["Du hast Angst, oder?","Wir suchen zusammen!","Gehen wir zur Mitarbeiterin."]}},
+ {id:"e4",lv:0,place:"🎈 ふうせんやさん",face:"🐶",who:"いぬの ワンタ",
+  intro:"ふうせん、ぜんぜん うれないなあ。みんな とおりすぎちゃう…。",
+  hidden:"おきゃくさんが こなくて さみしい。じぶんの ふうせんを きれいだね と いって もらいたい。",
+  goal:"ふうせんを ほめる、かう、ともだちを よぶ など、ワンタが うれしくなる ことを する。",
+  starters:["きれいな ふうせんだね！","ひとつ ください","さみしいの？"],
+  de:{intro:"Niemand kauft meine Luftballons… Alle gehen vorbei.",starters:["Schöne Luftballons!","Einen bitte!","Bist du traurig?"]}},
+ {id:"e5",lv:0,place:"🎢 ジェットコースター",face:"🐱",who:"ねこの ニャン",
+  intro:"みんなは のってるけど、わたしは… べつに のりたくないし！",
+  hidden:"ほんとうは のりたいけど、せが たりなくて のれない。はずかしくて いえない。",
+  goal:"ほんとうは のりたい きもちに きづき、『おおきくなったら いっしょに のろう』や べつの たのしいことを ていあんする。",
+  starters:["ほんとに？","どうして のらないの？","ちがうのに のろうよ"],
+  de:{intro:"Alle fahren, aber ich… ich will gar nicht!",starters:["Wirklich?","Warum nicht?","Fahren wir etwas anderes?"]}},
+ {id:"e6",lv:0,place:"🍭 おかしやさん",face:"🐼",who:"パンダの ポン",
+  intro:"ぼく、おなかが いっぱいなんだ…（ぐぅ〜）",
+  hidden:"ほんとうは おなかが すいてる。でも おかねが なくて、はずかしくて いえない。",
+  goal:"おなかが すいてることに きづいて、わける・いっしょに たべよう と さそう。",
+  starters:["おなか なったよ？","いっしょに たべない？","そうなんだ、じゃあね"],
+  de:{intro:"Ich bin satt… (knurr)",starters:["Dein Bauch knurrt!","Essen wir zusammen?","Okay, tschüss!"]}},
+ // ---- ふつう ----
+ {id:"n1",lv:1,place:"🚂 ゆうえんちの でんしゃ",face:"🐘",who:"ぞうの ゾウタ",
+  intro:"はやく おばけやしきに いきたい！はやく はやく！",
+  hidden:"ほんとうは おばけやしきが こわい。でも おとうとに かっこいいと おもわれたくて、むりを している。",
+  goal:"こわい きもちに きづいて、『こわくても だいじょうぶ』と つたえる、または かっこよく みえる べつの ほうほうを かんがえる。",
+  starters:["たのしみなんだね","こわくないの？","いこう いこう！"],
+  de:{intro:"Schnell zur Geisterbahn! Schnell, schnell!",starters:["Du freust dich!","Hast du keine Angst?","Los geht's!"]}},
+ {id:"n2",lv:1,place:"🎟 チケットうりば",face:"🦊",who:"きつねの コン",
+  intro:"ならぶの めんどうだなあ。もう かえろうかな。",
+  hidden:"ともだちと はぐれて、ひとりで まつのが さみしい。だれかが いっしょに いてくれたら ならべる。",
+  goal:"さみしさに きづいて、いっしょに ならぶ・おしゃべりする を ていあんする。",
+  starters:["ひとりなの？","いっしょに ならぼう","かえるの？"],
+  de:{intro:"Anstehen ist langweilig. Ich gehe nach Hause.",starters:["Bist du allein?","Stehen wir zusammen an?","Gehst du?"]}},
+ {id:"n3",lv:1,place:"🍔 フードコート",face:"🦉",who:"ふくろうの ホウ",
+  intro:"はやく ハンバーガーが たべたい。でも あの ながい れつに ならぶのは いやだ…。",
+  hidden:"はやく たべたい と れつが いや、どちらも ほんき。だれかが『べつの ほうほう』を さがしてくれることを のぞんでいる。",
+  goal:"ほかの みせを さがす、ならんでる あいだに あそぶ、など くふうした ていあんを する。",
+  starters:["どっちも いやなんだね","ほかの おみせは？","がんばって ならぼう"],
+  de:{intro:"Ich will schnell einen Burger. Aber die Schlange ist so lang…",starters:["Beides ist schwer, oder?","Gibt es einen anderen Laden?","Stehen wir einfach an."]}},
+ {id:"n4",lv:1,place:"🎪 ショーの かいじょう",face:"🐭",who:"ねずみの チュウ",
+  intro:"ショー、みえなくても いいよ。うしろで いいから…。",
+  hidden:"ちいさくて まえが みえない。まえに いきたいけど、わがままだと おもわれたくなくて いえない。",
+  goal:"みえてないことに きづいて、まえに いこう・かたぐるま・たかい ところ を ていあんする。",
+  starters:["みえてる？","まえに いこうよ","そっか、わかった"],
+  de:{intro:"Ich muss die Show nicht sehen. Hinten ist okay…",starters:["Siehst du etwas?","Gehen wir nach vorne!","Okay, alles klar."]}},
+ {id:"n5",lv:1,place:"🎁 おみやげやさん",face:"🐨",who:"コアラの コロ",
+  intro:"おみやげ… どれでも いいよ。なんでも いい。",
+  hidden:"おばあちゃんへの プレゼントを えらびたいが、きめられなくて こまっている。いっしょに えらんで ほしい。",
+  goal:"『だれに あげるの？』と きいて、おばあちゃんが よろこぶものを いっしょに えらぶ。",
+  starters:["だれに あげるの？","いっしょに えらぼう","じゃあ これね"],
+  de:{intro:"Ein Geschenk… egal welches. Irgendwas.",starters:["Für wen ist es?","Suchen wir zusammen?","Dann das hier!"]}},
+ {id:"n6",lv:1,place:"🪑 きゅうけいじょ",face:"🐸",who:"かえるの ケロ",
+  intro:"つぎは なにに のる？ なんでも いいよ、げんき げんき！（ふぁ〜…）",
+  hidden:"とても つかれて やすみたい。でも みんなの たのしみを じゃましたくなくて いえない。",
+  goal:"つかれに きづいて、『ちょっと やすもう』と さそう。",
+  starters:["つかれてない？","ちょっと やすもうか","つぎは ジェットコースター！"],
+  de:{intro:"Was fahren wir jetzt? Egal! Ich bin fit! (gäääh…)",starters:["Bist du müde?","Machen wir eine Pause?","Jetzt Achterbahn!"]}},
+ // ---- むずかしい ----
+ {id:"h1",lv:2,place:"🎢 ジェットコースターの まえ",face:"🐰🐻",who:"ミミ と ボンボン",
+  intro:"ミミ「ジェットコースターに のりたい！」 ボンボン「ぼくは メリーゴーランドが いい！」",
+  hidden:"ミミは ほんとうは ボンボンと いっしょに いたい（ひとりで のりたいわけでは ない）。ボンボンは ジェットコースターが こわい と いえない。ふたりとも けんかは したくない。",
+  goal:"ふたりの ほんとうの きもちを きいて、りょうほうが うれしい ほうほう（じゅんばんに のる、したで おうえん、べつの のりもの など）を ていあんする。",
+  starters:["ふたりとも どうして？","じゅんばんに のろうよ","ボンボンは こわいの？"],
+  de:{intro:"Mimi: „Ich will Achterbahn!“ Bonbon: „Ich will Karussell!“",starters:["Warum, ihr beiden?","Erst das eine, dann das andere?","Bonbon, hast du Angst?"]}},
+ {id:"h2",lv:2,place:"🎂 たんじょうびの ひろば",face:"🐧",who:"ペンギンの ピピ",
+  intro:"きょう、わたしの たんじょうびなの。でも… べつに なんでも ないよ。",
+  hidden:"だれにも『おめでとう』と いわれていなくて さみしい。おいわいして ほしいが、じぶんからは たのめない。",
+  goal:"『おめでとう』と つたえ、なにか おいわいを する（うたう、えを かく、いっしょに のる など）。",
+  starters:["おたんじょうび おめでとう！","なんでも ないの？","そうなんだ"],
+  de:{intro:"Heute habe ich Geburtstag. Aber… ist nicht so wichtig.",starters:["Alles Gute zum Geburtstag!","Wirklich nicht wichtig?","Aha."]}},
+ {id:"h3",lv:2,place:"🎮 ゲームコーナー",face:"🐱🐶",who:"ニャン と ワンタ",
+  intro:"ニャン「ワンタが ぜんぶ かっちゃう！もう やらない！」 ワンタ「えー、かつのは たのしいもん」",
+  hidden:"ニャンは かてなくて くやしい。ワンタは ともだちと あそびたいだけで、いじわるの つもりは ない。ふたりとも いっしょに あそびつづけたい。",
+  goal:"ふたりの きもちを どちらも きいて、ふたりが たのしめる ルール（チーム、こうたい、ハンデ など）を ていあんする。",
+  starters:["ニャンは くやしいの？","ワンタは どう おもう？","チームで やろう！"],
+  de:{intro:"Nyan: „Wanta gewinnt immer! Ich spiele nicht mehr!“ Wanta: „Gewinnen macht Spaß!“",starters:["Nyan, bist du sauer?","Wanta, was meinst du?","Spielen wir im Team!"]}},
+ {id:"h4",lv:2,place:"🌧 あめの ゆうえんち",face:"🦊",who:"きつねの コン",
+  intro:"あめ… もう なにも できないね。かえろう。",
+  hidden:"きょうを とても たのしみに していたので がっかりしている。ほんとうは かえりたくない。あめでも できる たのしみを さがして ほしい。",
+  goal:"がっかりに よりそってから、やねの ある のりもの・あめの たのしみ など、くふうを ていあんする。",
+  starters:["たのしみに してたんだね","やねの ある ところは？","うん、かえろう"],
+  de:{intro:"Regen… Jetzt geht nichts mehr. Gehen wir heim.",starters:["Du hast dich so gefreut, oder?","Gibt es etwas mit Dach?","Ja, gehen wir."]}},
+ {id:"h5",lv:2,place:"🎡 かんらんしゃの いりぐち",face:"👩",who:"かかりの さくらさん",
+  intro:"ごめんね、きょうは かんらんしゃ おやすみなの…。（しょんぼり）",
+  hidden:"こどもたちを がっかりさせて、じぶんも つらい。おきゃくさんが わらってくれたら すくわれる。",
+  goal:"スタッフの きもちにも きづいて（『さくらさんも たいへんだね』）、だいじょうぶ と つたえる、または べつの たのしみを じぶんで みつける。",
+  starters:["さくらさんも たいへんだね","だいじょうぶだよ！","えー、のりたかった…"],
+  de:{intro:"Tut mir leid, das Riesenrad ist heute geschlossen… (traurig)",starters:["Das ist auch schwer für dich, oder?","Kein Problem!","Oh nein, ich wollte fahren…"]}},
+ {id:"h6",lv:2,place:"🧑‍🤝‍🧑 ならんでる れつ",face:"🐘🐭",who:"ゾウタ と チュウ",
+  intro:"ゾウタ「ぼくが さきに ならんでた！」 チュウ「ちがうよ、ぼくだよ！」",
+  hidden:"ふたりとも、ともだちに『ずるい』と おもわれたくない。ほんとうは けんかしたくなくて、こうへいに きめたい。",
+  goal:"ふたりの いいぶんを きいて、こうへいな きめかた（じゃんけん、いっしょに のる、こうたい）を ていあんする。",
+  starters:["ふたりとも おはなし きかせて","いっしょに のれば いいよ","じゃんけんは どう？"],
+  de:{intro:"Zouta: „Ich war zuerst da!“ Chuu: „Nein, ich!“",starters:["Erzählt mir beide.","Fahrt doch zusammen!","Schere, Stein, Papier?"]}},
+];
+const LEVELS=[
+ {id:0,name:"🌱 やさしい",sub:"きもちが わかりやすい。きいて、なぐさめて、たすけよう",tag:"やさしい"},
+ {id:1,name:"🌼 ふつう",sub:"いってることと ほんとうの きもちが ちがうかも？",tag:"ふつう"},
+ {id:2,name:"🌳 むずかしい",sub:"ふたりの きもちが ぶつかる。みんなが うれしい ほうほうを さがそう。レアシール",tag:"むずかしい"},
+];
+const SKILLS={"きづく":"👀","きく":"👂","おもいやる":"💗","くふうする":"💡"};
+const STICKERS=["🎠","🎡","🎢","🎪","🎈","🍦","🍭","🍿","🎟","🎁","🐰","🐻","🐧","🐶","🐱","🐼","🐘","🦊","🦉","🐭","🐨","🐸","🌈","⭐","🎀","🧸","🌻","💗","✨","🎉"];
+const RARE=["👑","🦄","🏰","🎆","💎"];
+const STAGES=5, MAX_TURNS=6;
+
+/* ============ ユーティリティ ============ */
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[rnd(a.length)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function show(id){["home","play","result","book","parent","settings"].forEach(x=>$(x).classList.toggle("hide",x!==id)); if(id==="home") renderHome(); window.scrollTo(0,0);}
+function confetti(){for(let i=0;i<24;i++){const s=document.createElement("span");s.className="conf";s.textContent=pick(["🎉","⭐","✨","💗","🎈","🌸"]);s.style.left=rnd(100)+"vw";s.style.animationDuration=(1.6+Math.random()*1.2)+"s";s.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3200);}}
+
+/* ============ 設定 ============ */
+const LS=(k,v)=>v===undefined?localStorage.getItem("kimochi_"+k):localStorage.setItem("kimochi_"+k,v);
+const params=new URLSearchParams(location.search);
+let MOCK = params.get("mock")==="1";           // ?mock=1 → AI なし（テスト・おためし）
+let lang = LS("lang")||"ja";
+let level = LEVELS[parseInt(LS("level")||"0",10)]||LEVELS[0];
+const apiKey=()=>(LS("key")||"").trim();
+const model=()=>LS("model")||"gemini-3.5-flash-lite";
+
+/* ============ よみあげ ============ */
+let voicesJa=[],voicesDe=[],voiceJa=null,voiceDe=null;
+const BAD=/eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|eloquence|compact|novelty|bells|bubbles|organ|trinoids|zarvox|whisper|jester|superstar|wobble|boing|bahh|cellos|good news|bad news|albert|fred|junior|kathy|ralph/i;
+function vscore(v,pref){let s=0; if(v.lang===pref) s+=5; else s+=3; if(/premium/i.test(v.name)) s+=30; else if(/enhanced|拡張|erweitert/i.test(v.name)) s+=20; if(/kyoko|o-?ren|otoya|hattori|siri|anna|helena|martin|petra|viktor|markus/i.test(v.name)) s+=10; if(BAD.test(v.name)) s-=50; return s;}
+function pickVoices(){
+  if(!('speechSynthesis' in window)) return;
+  const all=speechSynthesis.getVoices();
+  voicesJa=all.filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>vscore(b,"ja-JP")-vscore(a,"ja-JP"));
+  voicesDe=all.filter(v=>/^de/i.test(v.lang)).sort((a,b)=>vscore(b,"de-AT")-vscore(a,"de-AT"));
+  voiceJa=voicesJa.find(v=>v.voiceURI===LS("voice_ja"))||voicesJa[0]||null;
+  voiceDe=voicesDe.find(v=>v.voiceURI===LS("voice_de"))||voicesDe[0]||null;
+  renderVoiceSel();
+}
+function say(text,l){
+  if(!('speechSynthesis' in window)||!text) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/[「」（）()]/g," "));
+    const v=(l||lang)==="de"?voiceDe:voiceJa;
+    u.lang=v?v.lang:((l||lang)==="de"?"de-DE":"ja-JP"); if(v) u.voice=v;
+    u.rate=parseFloat(LS("rate")||"0.9");
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function renderVoiceSel(){
+  [["voiceJa",voicesJa,voiceJa,"voice_ja"],["voiceDe",voicesDe,voiceDe,"voice_de"]].forEach(([id,list,cur,key])=>{
+    const sel=$(id); if(!sel) return; sel.innerHTML="";
+    if(!list.length){const o=document.createElement("option");o.textContent="声が見つかりません（設定→アクセシビリティ→読み上げコンテンツ→声）";sel.appendChild(o);return;}
+    list.forEach(v=>{const o=document.createElement("option");o.value=v.voiceURI;o.textContent=`${v.name}（${v.lang}）`;if(v===cur)o.selected=true;sel.appendChild(o);});
+  });
+}
+
+/* ============ Gemini ============ */
+const API="https://generativelanguage.googleapis.com/v1beta/models/";
+async function gemini(system,contents,schema){
+  const body={system_instruction:{parts:[{text:system}]},contents,
+    generationConfig:{responseMimeType:"application/json",responseSchema:schema,temperature:0.9,maxOutputTokens:1024},
+    safetySettings:["HARM_CATEGORY_HARASSMENT","HARM_CATEGORY_HATE_SPEECH","HARM_CATEGORY_SEXUALLY_EXPLICIT","HARM_CATEGORY_DANGEROUS_CONTENT"].map(c=>({category:c,threshold:"BLOCK_LOW_AND_ABOVE"}))};
+  const r=await fetch(API+model()+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey()},body:JSON.stringify(body)});
+  if(!r.ok){let m="";try{m=(await r.json()).error.message||"";}catch(e){} throw new Error(`${r.status} ${m}`);}
+  const d=await r.json();
+  const parts=d.candidates?.[0]?.content?.parts||[];
+  const text=parts.filter(p=>!p.thought).map(p=>p.text||"").join("");
+  if(!text) throw new Error("empty "+(d.candidates?.[0]?.finishReason||"")+" "+(d.promptFeedback?.blockReason||""));
+  return JSON.parse(text);
+}
+function turnSchema(){
+  const p={line:{type:"STRING"},hearts:{type:"INTEGER"},skill:{type:"STRING",enum:["きづく","きく","おもいやる","くふうする","なし"]},
+    praise:{type:"STRING"},solved:{type:"BOOLEAN"},choices:{type:"ARRAY",items:{type:"STRING"}}};
+  const req=["line","hearts","skill","praise","solved","choices"];
+  if(lang==="de"){p.line_de={type:"STRING"};p.choices_de={type:"ARRAY",items:{type:"STRING"}};req.push("line_de","choices_de");}
+  return {type:"OBJECT",properties:p,required:req};
+}
+function systemPrompt(sc){
+  const lv=["やさしい：手がかりは分かりやすく。こどもが一つでも相手を思う言葉を言えばハートを進める。",
+            "ふつう：キャラは本音を直接言わない。こどもが『質問する』『気持ちを当てる』で近づけたら手がかりを少し出す。",
+            "むずかしい：登場人物が二人いる場合は『ミミ「…」 ボンボン「…」』の形で両方を演じる。両方の気持ちを聞き、両方が納得する提案が出たときだけ解決。"][level.id];
+  const de=lang==="de"?`
+【ドイツ語モード】こどもはオーストリア（ウィーン）の学校に通う予定で、ドイツ語は初級（A1）。
+- line_de: キャラのせりふをとても簡単なドイツ語（8語以内、オーストリアで自然な表現）で。line はその日本語訳（ひらがな）。
+- choices_de: choices それぞれの簡単なドイツ語訳（同じ順番）。
+- こどもはドイツ語でも日本語でも話す。どちらでも意味を理解して反応する。`:"";
+  return `あなたは子ども向けゲーム「きもちクエスト」のゲームマスターです。遊園地「きもちランド」で、こまっているキャラクターを演じます。
+プレイヤーは6歳の子ども。目的は「相手が本当に望んでいることを読み取り、人間力（きづく・きく・おもいやる・くふうする）を発揮する」練習です。
+
+【いまの場面】
+場所：${sc.place}
+キャラクター：${sc.who}（絵：${sc.face}）
+キャラの最初のことば：「${sc.intro}」
+キャラの本当の気持ち・ほしいこと（子どもには直接言わない）：${sc.hidden}
+ゲートが開く条件：${sc.goal}
+難しさ：${lv}
+
+【ルール】
+1. line はキャラのせりふ。ひらがなとカタカナだけ（漢字禁止）、2文以内、やさしく。怖い・乱暴な表現は禁止。
+2. キャラは本当の気持ちを自分からは説明しない。ただし子どもが質問したり気持ちを当てたりしたら、少しずつ手がかりを出す。
+3. hearts は 0〜3 の累積値。子どもの発言が「相手の立場に立っている」（質問する／気持ちを言い当てる／なぐさめる／解決を工夫する）なら +1、そうでなければ変えない。減らさない。1 ターンに増やせるのは最大 +1（いきなり 3 にしない）。hearts が 2 以下のあいだは、キャラはまだ完全には安心せず、会話が続くように少し気持ちを残す。
+4. skill は今回の子どもの発言に最も当てはまる人間力。該当しなければ「なし」。
+5. praise はナレーターから子どもへの一言（ひらがな、1文、20字以内）。良い発言なら具体的にほめる。的外れでも叱らず、「○○って きいてみる？」のようにやさしくヒントを出す。
+6. solved は hearts が 3 になり、かつ子どもの提案・言葉がキャラの本当の望みに届いたとき true。解決したら line でうれしい気持ちと「ありがとう」を伝える。
+7. ターンが ${MAX_TURNS} になったら、子どもが少しでも相手を思う言葉を言っていれば必ず hearts=3, solved=true にする。
+8. choices は子どもが次に言えそうな短い言葉を3つ（ひらがな、各15字以内）。必ず「質問するもの」「気持ちを当てるもの」「行動を提案するもの」を1つずつ混ぜる。良いものばかりでなく、1つはいまひとつの選択肢でもよい。solved=true のときは空配列。
+9. 子どもの発言が意味不明・聞き取りミスのようなら、キャラが「え？ なんて いったの？」と聞き返し、hearts は変えない。${de}`;
+}
+function parentSchema(){return {type:"OBJECT",properties:{summary:{type:"STRING"},good:{type:"ARRAY",items:{type:"STRING"}},next:{type:"STRING"},question:{type:"STRING"}},required:["summary","good","next","question"]};}
+
+/* ---- AI なし（おためし／テスト）用の応答 ---- */
+function mockTurn(turn,hearts){
+  const h=Math.min(3,hearts+1);
+  const lines=["うん… じつは ちょっとね。","…わかって くれて うれしい。","ありがとう！それ、いいね！"];
+  const skills=["きく","おもいやる","くふうする"];
+  const solved=h>=3;
+  const r={line:lines[Math.min(h-1,2)],hearts:h,skill:skills[Math.min(h-1,2)],praise:["きいて くれたね！","きもちに きづいたね！","すごい くふう！"][Math.min(h-1,2)],solved,
+    choices:solved?[]:["なにが あったの？","かなしかったんだね","いっしょに やろう！"]};
+  if(lang==="de"){r.line_de=["Ja… ein bisschen.","Danke, dass du mich verstehst.","Danke! Das ist super!"][Math.min(h-1,2)];r.choices_de=solved?[]:["Was ist passiert?","Du warst traurig, oder?","Machen wir es zusammen!"];}
+  return new Promise(res=>setTimeout(()=>res(r),500));
+}
+
+/* ============ ゲーム状態 ============ */
+let session=null; // {stages:[sc...], i, log:[{sc,turns:[{me,them,skill,hearts}]}], tally:{}}
+let st=null;      // いまのステージ {sc, hearts, turn, contents:[], done}
+let recog=null, listening=false, heardText="";
+
+function startSession(){
+  const pool=shuffle(SCENARIOS.filter(s=>s.lv===level.id));
+  session={stages:pool.slice(0,STAGES),i:0,log:[],tally:{"きづく":0,"きく":0,"おもいやる":0,"くふうする":0},rare:level.id===2};
+  show("play"); startStage();
+}
+function startStage(){
+  const sc=session.stages[session.i];
+  st={sc,hearts:0,turn:0,contents:[],done:false};
+  session.log.push({sc,turns:[]});
+  $("face").textContent=sc.face; $("face").classList.remove("happy");
+  $("place").textContent=`${session.i+1}ばんめ：${sc.place}`;
+  renderGates(); renderHearts(false);
+  $("clearBox").classList.add("hide"); $("gateAnim").classList.remove("open");
+  $("answerArea").classList.remove("hide"); $("err").classList.add("hide"); $("meRow").classList.add("hide");
+  $("narr").innerHTML=lang==="de"?"この ひとは なにを したいのかな？ はなしかけてみよう（ドイツごでも にほんごでも OK）":"この ひとは、ほんとうは なにを したいのかな？ はなしかけてみよう";
+  setBubble(sc.intro, lang==="de"?sc.de.intro:null, sc.who);
+  renderChoices(sc.starters, lang==="de"?sc.de.starters:null);
+  setTimeout(()=>say(lang==="de"?sc.de.intro:sc.intro),300);
+}
+function renderGates(){
+  $("gates").innerHTML=session.stages.map((s,k)=>`<span class="${k<session.i?"done":k===session.i?"now":""}">${s.place.split(" ")[0]}</span>`).join("");
+}
+function renderHearts(pop){
+  $("hearts").innerHTML=[0,1,2].map(k=>k<st.hearts?`<span class="${pop&&k===st.hearts-1?"pop":""}">💗</span>`:"<span>🤍</span>").join("");
+}
+function setBubble(ja,de,name){
+  const b=$("bubble");
+  b.innerHTML=`<div class="name">${esc(name)}</div>`+(de?`<div class="de">${esc(de)}</div><div class="ja-sub">${esc(ja)}</div>`:`<div>${esc(ja)}</div>`)+`<span class="replay">🔊</span>`;
+  b.onclick=()=>say(de||ja);
+}
+function renderChoices(list,listDe){
+  const w=$("choices"); w.innerHTML="";
+  (list||[]).slice(0,3).forEach((c,k)=>{
+    const b=document.createElement("button"); b.className="choice";
+    const de=listDe&&listDe[k];
+    b.innerHTML=`<span class="n">${["①","②","③"][k]}</span><span class="t">${esc(de||c)}${de?`<span class="s">${esc(c)}</span>`:""}</span>`;
+    b.onclick=()=>{ say(de||c); send(de||c); };
+    w.appendChild(b);
+  });
+}
+function setBusy(b){
+  $("think").classList.toggle("hide",!b);
+  $("choices").classList.toggle("hide",b); $("micRow").classList.toggle("hide",b); $("typein").classList.toggle("hide",b||!showType);
+  $("heard").classList.add("hide");
+}
+async function send(utter){
+  if(!st||st.done) return;
+  utter=(utter||"").trim(); if(!utter) return;
+  st.turn++;
+  $("meText").textContent=utter; $("meRow").classList.remove("hide");
+  $("err").classList.add("hide"); setBusy(true);
+  st.contents.push({role:"user",parts:[{text:`「${utter}」\n（ターン ${st.turn}/${MAX_TURNS}、いまの hearts=${st.hearts}）`}]});
+  let r;
+  try{
+    r = MOCK ? await mockTurn(st.turn,st.hearts) : await gemini(systemPrompt(st.sc),st.contents,turnSchema());
+  }catch(e){
+    st.turn--; st.contents.pop(); setBusy(false);
+    $("err").innerHTML=`うまく つながらなかったよ。もういちど おしてね。<br><small>${esc(e.message).slice(0,160)}</small>`;
+    $("err").classList.remove("hide"); return;
+  }
+  st.contents.push({role:"model",parts:[{text:JSON.stringify(r)}]});
+  const before=st.hearts;
+  // ハートは 1 ターンに最大 +1（最短でも 3 回は やりとりする）。6 ターン目は 必ず ひらく
+  st.hearts=Math.min(before+1,Math.max(st.hearts,Math.min(3,parseInt(r.hearts)||0)));
+  if(st.turn>=MAX_TURNS){ st.hearts=3; r.solved=true; }
+  if(st.hearts<3) r.solved=false;
+  const skill=SKILLS[r.skill]?r.skill:null;
+  if(skill && st.hearts>before) session.tally[skill]++;
+  session.log[session.log.length-1].turns.push({me:utter,them:r.line,skill:skill||"なし",hearts:st.hearts});
+  setBusy(false);
+  setBubble(r.line, lang==="de"?r.line_de:null, st.sc.who);
+  say(lang==="de"?(r.line_de||r.line):r.line);
+  renderHearts(st.hearts>before);
+  $("narr").innerHTML=(skill&&st.hearts>before?`<b>${SKILLS[skill]} ${skill}</b>　`:"")+esc(r.praise||"");
+  if(r.solved||st.hearts>=3){ clearStage(skill); }
+  else {
+    // choices が空／欠けて返ることがある（特にドイツ語モード）→ 必ず 3 つは出す
+    let ch=Array.isArray(r.choices)?r.choices.filter(Boolean):[], chDe=Array.isArray(r.choices_de)?r.choices_de.filter(Boolean):[];
+    if(!ch.length && chDe.length){ ch=chDe; chDe=[]; }
+    if(ch.length<3){ const F=["どうしたの？","そうなんだね…","いっしょに やろう！"]; const FD=["Was ist los?","Ich verstehe…","Machen wir es zusammen!"]; for(let k=ch.length;k<3;k++){ch.push(F[k]); if(lang==="de") chDe.push(FD[k]);} }
+    renderChoices(ch, lang==="de"&&chDe.length>=ch.length?chDe:null);
+  }
+}
+function clearStage(skill){
+  st.done=true;
+  $("answerArea").classList.add("hide");
+  $("face").classList.add("happy");
+  $("clearBox").classList.remove("hide");
+  $("clearSkill").innerHTML=`<div style="font-size:20px;font-weight:900;color:#7b3fc9;margin:8px 0">ゲートが ひらいた！</div>`+
+    Object.entries(SKILLS).filter(([k])=>session.log[session.log.length-1].turns.some(t=>t.skill===k)).map(([k,e])=>`<span class="badge">${e} ${k}</span>`).join("");
+  setTimeout(()=>$("gateAnim").classList.add("open"),100);
+  confetti();
+  $("nextBtn").textContent = session.i+1<STAGES ? "つぎの ところへ →" : "けっかを みる 🎉";
+}
+$("nextBtn").onclick=()=>{ session.i++; if(session.i<STAGES) startStage(); else finish(); };
+$("quitBtn").onclick=()=>{ stopListen(); speechSynthesis&&speechSynthesis.cancel(); show("home"); };
+
+function finish(){
+  show("result");
+  const s=pick(session.rare?RARE:STICKERS); saveSticker(s);
+  $("newsticker").textContent=s;
+  $("stickerText").innerHTML=session.rare?`<span style="color:#d9486b;font-weight:900">✨ レア シール ゲット！ ✨</span>`:"あたらしい シール ゲット！";
+  $("skillTally").innerHTML=Object.entries(SKILLS).map(([k,e])=>`<div class="skill"><div class="e">${e}</div><div class="k">${k}</div><div class="c">${session.tally[k]}</div></div>`).join("");
+  const best=session.log.flatMap(l=>l.turns).filter(t=>t.skill!=="なし").slice(-1)[0];
+  $("bestLine").textContent=best?`「${best.me}」── いい ことばだったね！`:"";
+  $("parentCardBtn").disabled=false; $("parentCardBtn").textContent="👪 おうちのひとへ";
+  confetti(); say("ぜんぶ ひらいた！すごいね！","ja");
+}
+$("againBtn").onclick=startSession;
+$("homeBtn").onclick=()=>show("home");
+
+/* ============ おうちのひとへ（ふりかえりカード） ============ */
+async function makeParentCard(){
+  const btn=$("parentCardBtn"); btn.disabled=true; btn.textContent="つくっています…";
+  const transcript=session.log.map((l,i)=>`■ ステージ${i+1} ${l.sc.place}／${l.sc.who}（本当の気持ち：${l.sc.hidden}）\n  キャラ「${l.sc.intro}」\n`+l.turns.map(t=>`  こども「${t.me}」 → キャラ「${t.them}」 [${t.skill}]`).join("\n")).join("\n");
+  const sys=`あなたは子どもの「人間力（相手の気持ちを読み取り、思いやって行動する力）」を伸ばす教育の専門家です。6歳の子どもが遊園地を舞台にしたゲームで、困っているキャラクターと会話した記録を読み、保護者向けの振り返りカードを日本語（大人向け、漢字可）で作ります。
+- summary: 今日の様子を2〜3文で。子どもの実際の発言を1つ以上引用する。
+- good: よかった点を2〜3個。4つの力（きづく＝相手の状態に気づく／きく＝質問して確かめる／おもいやる＝気持ちに寄り添う／くふうする＝解決を考える）のどれが出ていたかを具体的な発言と結びつけて。
+- next: 次に伸ばせそうな力を1つ、やさしい提案として1〜2文で。できていないことを責めない。
+- question: 夕食などで親子で話せる問いかけを1つ（例：「ピピは どうして『なんでもない』って いったんだろうね？」）。子どもに話す口調、ひらがな多め。
+ゲーム上の選択肢をタップした発言も、本人が選んだものとして扱ってよい。`;
+  let card;
+  try{
+    card = MOCK ? {summary:"（おためしモードのため AI の振り返りはありません）キャラの話を聞いて、気持ちを言い当て、解決を提案する流れを 5 ステージ体験しました。",good:["「どうしたの？」と最初に質問できた（きく）","相手の気持ちを言葉にできた（おもいやる）"],next:"「ほんとは なにが したかったんだろう？」と一緒に考える時間を作ってみてください。",question:"ミミは どうして ひとりで のるのが こわかったんだろうね？"}
+               : await gemini(sys,[{role:"user",parts:[{text:`難しさ：${level.tag}／言語モード：${lang==="de"?"ドイツ語":"日本語"}\n\n${transcript}`}]}],parentSchema());
+  }catch(e){ btn.disabled=false; btn.textContent="👪 もういちど"; $("bestLine").innerHTML+=`<div class="err">ふりかえりカードを つくれませんでした：${esc(e.message).slice(0,120)}</div>`; return; }
+  const entry={d:new Date().toISOString(),lv:level.tag,lang,tally:session.tally,card,places:session.log.map(l=>l.sc.place)};
+  const log=loadLog(); log.unshift(entry); LS("log",JSON.stringify(log.slice(0,30)));
+  btn.textContent="👪 おうちのひとへ";
+  show("parent"); renderParent();
+}
+$("parentCardBtn").onclick=makeParentCard;
+const loadLog=()=>{try{return JSON.parse(LS("log")||"[]");}catch(e){return [];}};
+function renderParent(){
+  const log=loadLog(); const w=$("parentBody");
+  if(!log.length){ w.innerHTML=`<p>まだ記録がありません。5 ステージ遊んだあと「👪 おうちのひとへ」を押すと、今日の会話から AI が振り返りカードを作ります。</p>
+   <h3>このゲームのねらい</h3><p>キャラクターは「本当にほしいこと」を直接は言いません（例：「はやく行きたい」の裏に「怖い」がある）。子どもが <b>きく・きづく・おもいやる・くふうする</b> を使って相手の立場に立てたときにハートが増え、ゲートが開きます。知識は AI が補える時代に、差になるのはこの部分――という発想のゲームです。</p>`; return; }
+  w.innerHTML=log.map((e,i)=>`<div style="${i?"border-top:1px dashed #ddd;margin-top:16px;padding-top:12px":""}">
+    <div class="meta">${new Date(e.d).toLocaleString("ja-JP")}　${e.lv}　${e.lang==="de"?"🇦🇹 ドイツ語":"🇯🇵"}　${(e.places||[]).join(" ")}</div>
+    <div style="margin:6px 0">${Object.entries(SKILLS).map(([k,em])=>`<span class="badge">${em} ${k} ${e.tally?.[k]??0}</span>`).join("")}</div>
+    <h3>今日の様子</h3><p>${esc(e.card.summary)}</p>
+    <h3>よかったところ</h3><ul>${(e.card.good||[]).map(g=>`<li>${esc(g)}</li>`).join("")}</ul>
+    <h3>次に伸ばせそうなこと</h3><p>${esc(e.card.next)}</p>
+    <h3>ごはんのときに聞いてみる</h3><p style="background:#fff8e1;border-radius:12px;padding:10px">💬 ${esc(e.card.question)}</p>
+  </div>`).join("");
+}
+
+/* ============ 音声入力 ============ */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let showType=!SR; // マイクが使えない環境（PC など）はキーボード入力を出す
+function startListen(){
+  if(!SR) return;
+  speechSynthesis&&speechSynthesis.cancel();
+  try{ recog=new SR(); }catch(e){ return; }
+  recog.lang = lang==="de"?"de-DE":"ja-JP"; recog.interimResults=true; recog.maxAlternatives=1; recog.continuous=false;
+  heardText="";
+  recog.onresult=ev=>{ let t=""; for(const r of ev.results) t+=r[0].transcript; heardText=t; $("micText").textContent=t||"…"; };
+  recog.onerror=ev=>{ listening=false; $("micBtn").classList.remove("listening"); $("micText").textContent = ev.error==="not-allowed" ? "マイクが つかえないよ（せっていで ゆるしてね）" : "きこえなかったよ。もういちど"; showType=true; $("typein").classList.remove("hide"); };
+  recog.onend=()=>{ listening=false; $("micBtn").classList.remove("listening");
+    if(heardText.trim()){ $("heardText").textContent=`「${heardText}」`; $("heard").classList.remove("hide"); $("micText").textContent="これで いい？"; }
+    else if($("micText").textContent==="…"||$("micText").textContent==="きいてるよ…") $("micText").textContent="きこえなかったよ。もういちど おしてね"; };
+  listening=true; $("micBtn").classList.add("listening"); $("micText").textContent="きいてるよ…"; $("heard").classList.add("hide");
+  try{ recog.start(); }catch(e){ listening=false; $("micBtn").classList.remove("listening"); }
+}
+function stopListen(){ if(recog&&listening){ try{recog.stop();}catch(e){} } listening=false; $("micBtn").classList.remove("listening"); }
+$("micBtn").onclick=()=>{ if(listening) stopListen(); else startListen(); };
+$("sendHeard").onclick=()=>{ const t=heardText.trim(); $("heard").classList.add("hide"); $("micText").textContent="マイクを おして、はなしてね"; if(t) send(t); };
+$("redoHeard").onclick=()=>{ $("heard").classList.add("hide"); startListen(); };
+$("typeSend").onclick=()=>{ const t=$("typeInput").value.trim(); if(!t) return; $("typeInput").value=""; send(t); };
+$("typeInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("typeSend").click(); });
+if(!SR){ $("micRow").classList.add("hide"); $("typein").classList.remove("hide"); }
+
+/* ============ シール ============ */
+const loadStickers=()=>{try{return JSON.parse(LS("stickers")||"[]");}catch(e){return [];}};
+function saveSticker(e){const a=loadStickers();a.push({e,d:new Date().toISOString().slice(0,10)});LS("stickers",JSON.stringify(a));}
+function renderBook(){
+  const a=loadStickers();
+  $("bookCount").textContent=a.length?`シール ${a.length}まい あつまったよ！`:"まだ シールが ないよ。5つの ゲートを ひらいて もらおう！";
+  const g=$("bookGrid");g.innerHTML="";
+  const slots=Math.max(12,Math.ceil(a.length/6)*6);
+  for(let i=0;i<slots;i++){const d=document.createElement("div");if(a[i]){d.className="s";d.textContent=a[i].e;d.title=a[i].d;}else{d.className="s empty";d.textContent="・";}g.appendChild(d);}
+}
+
+/* ============ ホーム・設定 ============ */
+function renderHome(){
+  $("bookN").textContent=loadStickers().length;
+  const w=$("lvWrap"); w.innerHTML="";
+  LEVELS.forEach(L=>{const b=document.createElement("button");b.className="lvb"+(L.id===level.id?" on":"");b.innerHTML=`<b>${L.name}</b><span>${L.sub}</span>`;b.onclick=()=>{level=L;LS("level",L.id);renderHome();};w.appendChild(b);});
+  document.querySelectorAll("#langTog button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  $("keyState").textContent = MOCK ? "AI なし（おためし）モード" : apiKey() ? `AI：${model()}` : "AI の かぎが まだ ありません → ⚙️ せってい（おうちのひと）";
+}
+document.querySelectorAll("#langTog button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;LS("lang",lang);renderHome();say(lang==="de"?"Servus! Ich bin dabei.":"きもち クエストへ ようこそ！");});
+$("playBtn").onclick=()=>{
+  if(!MOCK && !apiKey()){
+    if(confirm("AI の かぎ（API キー）が まだ 入っていません。\n\n「OK」→ AI なしの おためしで あそぶ\n「キャンセル」→ 設定画面へ（おうちのひと）")){ MOCK=true; startSession(); }
+    else show("settings");
+    return;
+  }
+  startSession();
+};
+$("bookBtn").onclick=()=>{renderBook();show("book");};
+$("parentBtn").onclick=()=>{renderParent();show("parent");};
+$("setBtn").onclick=()=>{ $("keyInput").value=apiKey(); $("modelSel").value=model(); $("rateSel").value=LS("rate")||"0.9"; $("testResult").textContent=""; renderVoiceSel(); show("settings"); };
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>show("home"));
+$("keyInput").oninput=e=>{ LS("key",e.target.value.trim()); if(e.target.value.trim()) MOCK=params.get("mock")==="1"; };
+$("showKey").onclick=()=>{ const i=$("keyInput"); i.type=i.type==="password"?"text":"password"; };
+$("modelSel").onchange=e=>LS("model",e.target.value);
+$("rateSel").onchange=e=>LS("rate",e.target.value);
+$("voiceJa").onchange=e=>{voiceJa=voicesJa.find(v=>v.voiceURI===e.target.value)||voiceJa;LS("voice_ja",e.target.value);say("こんにちは、きもちランドへ ようこそ！","ja");};
+$("voiceDe").onchange=e=>{voiceDe=voicesDe.find(v=>v.voiceURI===e.target.value)||voiceDe;LS("voice_de",e.target.value);say("Grüß Gott! Willkommen!","de");};
+$("testKey").onclick=async()=>{
+  const out=$("testResult"); out.textContent="確認中…"; out.className="";
+  try{ const r=await gemini("ひらがなで『こんにちは』だけ返す。",[{role:"user",parts:[{text:"テスト"}]}],{type:"OBJECT",properties:{line:{type:"STRING"}},required:["line"]});
+    out.textContent=`✅ OK（${model()}）「${r.line}」`; out.className="ok"; }
+  catch(e){ out.textContent="❌ "+e.message.slice(0,140); out.className="ng"; }
+};
+
+/* ============ 起動 ============ */
+renderHome();
+try{ if('speechSynthesis' in window){ pickVoices(); speechSynthesis.onvoiceschanged=pickVoices; } }catch(e){}
+</script>
+</body>
+</html>
