@@ -334,8 +334,153 @@ const MONTHS = [
   ["Jänner","イェンナー"],["Februar","フェーブルアー"],["März","メルツ"],["April","アプリル"],["Mai","マイ"],["Juni","ユーニ"],
   ["Juli","ユーリ"],["August","アウグスト"],["September","ゼプテンバー"],["Oktober","オクトーバー"],["November","ノヴェンバー"],["Dezember","デツェンバー"],
 ].map(([g,k],i)=>({g,k,j:(i+1)+"がつ",e:"",t:"つき"}));
-const ALL=[...WORDS,...NUMBERS,...DAYS,...MONTHS];
-const THEMES=["ぜんぶ",...new Set(ALL.map(w=>w.t))];
+
+const PHRASES = [
+  {g:"Darf ich aufs Klo gehen?",k:"ダルフ・イッヒ・アウフス・クロー・ゲーエン？",j:"トイレに いってもいい？",e:"🚽"},
+  {g:"Wo ist das Klo?",k:"ヴォー・イスト・ダス・クロー？",j:"トイレは どこ？",e:"🚻"},
+  {g:"Ich verstehe nicht.",k:"イッヒ・フェアシュテーエ・ニヒト",j:"わかりません",e:"🤷"},
+  {g:"Ich weiß nicht.",k:"イッヒ・ヴァイス・ニヒト",j:"しらない",e:"🤔"},
+  {g:"Noch einmal, bitte.",k:"ノッホ・アインマール、ビッテ",j:"もういちど いって",e:"🔁"},
+  {g:"Wie bitte?",k:"ヴィー・ビッテ？",j:"え、なんて？",e:"👂"},
+  {g:"Kannst du mir helfen?",k:"カンスト・ドゥ・ミア・ヘルフェン？",j:"てつだって（ともだちに）",e:"🙋"},
+  {g:"Können Sie mir bitte helfen?",k:"ケネン・ズィー・ミア・ビッテ・ヘルフェン？",j:"てつだってください（せんせいに）",e:"👩‍🏫"},
+  {g:"Hilfe!",k:"ヒルフェ！",j:"たすけて！",e:"🆘"},
+  {g:"Ich habe Durst.",k:"イッヒ・ハーベ・ドゥルスト",j:"のどが かわいた",e:"💧"},
+  {g:"Ich habe Hunger.",k:"イッヒ・ハーベ・フンガー",j:"おなかが すいた",e:"🍞"},
+  {g:"Kann ich Wasser haben?",k:"カン・イッヒ・ヴァッサー・ハーベン？",j:"おみず もらえますか？",e:"🥤"},
+  {g:"Ich bin fertig.",k:"イッヒ・ビン・フェアティヒ",j:"できました！",e:"✅"},
+  {g:"Darf ich mitspielen?",k:"ダルフ・イッヒ・ミットシュピーレン？",j:"いっしょに あそんでいい？",e:"🎈"},
+  {g:"Spielen wir zusammen!",k:"シュピーレン・ヴィア・ツザメン！",j:"いっしょに あそぼう！",e:"🤸"},
+  {g:"Wie heißt du?",k:"ヴィー・ハイスト・ドゥ？",j:"なまえは なに？",e:"🧒"},
+  {g:"Ich heiße Rin.",k:"イッヒ・ハイセ・リン",j:"わたしは りんです",e:"👧"},
+  {g:"Ich komme aus Japan.",k:"イッヒ・コメ・アウス・ヤーパン",j:"にほんから きました",e:"🇯🇵"},
+  {g:"Ich bin sechs Jahre alt.",k:"イッヒ・ビン・ゼクス・ヤーレ・アルト",j:"6さいです",e:"🎂"},
+  {g:"Mir ist schlecht.",k:"ミア・イスト・シュレヒト",j:"きぶんが わるい",e:"🤢"},
+  {g:"Ich habe Bauchweh.",k:"イッヒ・ハーベ・バウホヴェー",j:"おなかが いたい",e:"🤕"},
+  {g:"Ich bin müde.",k:"イッヒ・ビン・ミューデ",j:"つかれた",e:"😴"},
+  {g:"Entschuldigung!",k:"エントシュルディグング！",j:"すみません",e:"🙇"},
+  {g:"Es tut mir leid.",k:"エス・トゥート・ミア・ライト",j:"ごめんなさい",e:"😢"},
+  {g:"Das gefällt mir.",k:"ダス・ゲフェルト・ミア",j:"これ すき！",e:"💖"},
+  {g:"Ich mag das nicht.",k:"イッヒ・マーク・ダス・ニヒト",j:"これは いや",e:"🙅"},
+  {g:"Was heißt das auf Deutsch?",k:"ヴァス・ハイスト・ダス・アウフ・ドイチュ？",j:"これ、ドイツごで なに？",e:"❓"},
+  {g:"Ja, bitte.",k:"ヤー、ビッテ",j:"はい、おねがいします",e:"👍"},
+  {g:"Nein, danke.",k:"ナイン、ダンケ",j:"いいえ、けっこうです",e:"👋"},
+].map(p=>({...p,t:"フレーズ"}));
+
+
+// まいにちの ことば（ばめん: sc）
+const DAILY = [
+  // おうち
+  {g:"Ich bin wach!",k:"イッヒ・ビン・ヴァッハ",j:"おきたよ！",e:"🌅",sc:"おうち"},
+  {g:"Ich habe gut geschlafen.",k:"イッヒ・ハーベ・グート・ゲシュラーフェン",j:"よく ねむれた",e:"😴",sc:"おうち"},
+  {g:"Wo ist meine Jacke?",k:"ヴォー・イスト・マイネ・ヤッケ？",j:"わたしの ジャケットは どこ？",e:"🧥",sc:"おうち"},
+  {g:"Ich bin fertig!",k:"イッヒ・ビン・フェアティヒ",j:"できた！／おわった！",e:"✅",sc:"おうち"},
+  {g:"Kannst du mir helfen?",k:"カンスト・ドゥ・ミア・ヘルフェン？",j:"てつだって くれる？",e:"🙋",sc:"おうち"},
+  {g:"Ich gehe schlafen.",k:"イッヒ・ゲーエ・シュラーフェン",j:"ねるね",e:"🛏️",sc:"おうち"},
+  {g:"Schlaf gut!",k:"シュラーフ・グート",j:"おやすみ、よく ねてね",e:"🌙",sc:"おうち"},
+  {g:"Ich liebe dich.",k:"イッヒ・リーベ・ディッヒ",j:"だいすき",e:"💖",sc:"おうち"},
+  // たべる
+  {g:"Ich habe Hunger.",k:"イッヒ・ハーベ・フンガー",j:"おなか すいた",e:"🍞",sc:"たべる"},
+  {g:"Ich habe Durst.",k:"イッヒ・ハーベ・ドゥルスト",j:"のどが かわいた",e:"💧",sc:"たべる"},
+  {g:"Guten Appetit!",k:"グーテン・アペティート",j:"いただきます（めしあがれ）",e:"🍽️",sc:"たべる"},
+  {g:"Das schmeckt gut!",k:"ダス・シュメクト・グート",j:"おいしい！",e:"😋",sc:"たべる"},
+  {g:"Ich mag das nicht.",k:"イッヒ・マーク・ダス・ニヒト",j:"これ すきじゃない",e:"🙅",sc:"たべる"},
+  {g:"Noch mehr, bitte.",k:"ノッホ・メーア、ビッテ",j:"おかわり ください",e:"🍚",sc:"たべる"},
+  {g:"Ich bin satt.",k:"イッヒ・ビン・ザット",j:"おなか いっぱい",e:"😊",sc:"たべる"},
+  {g:"Darf ich ein Eis haben?",k:"ダルフ・イッヒ・アイン・アイス・ハーベン？",j:"アイス たべてもいい？",e:"🍦",sc:"たべる"},
+  // おみせ
+  {g:"Was kostet das?",k:"ヴァス・コステット・ダス？",j:"これ いくら？",e:"💶",sc:"おみせ"},
+  {g:"Ich möchte das, bitte.",k:"イッヒ・メヒテ・ダス、ビッテ",j:"これ ください",e:"🛒",sc:"おみせ"},
+  {g:"Eine Semmel, bitte.",k:"アイネ・ゼンメル、ビッテ",j:"パン（ゼンメル）を ひとつ ください",e:"🥖",sc:"おみせ"},
+  {g:"Danke, das ist alles.",k:"ダンケ、ダス・イスト・アレス",j:"ありがとう、それで ぜんぶです",e:"🧾",sc:"おみせ"},
+  {g:"Haben Sie das in Rosa?",k:"ハーベン・ズィー・ダス・イン・ローザ？",j:"これの ピンクは ありますか？",e:"🌸",sc:"おみせ"},
+  {g:"Wo ist die Toilette?",k:"ヴォー・イスト・ディ・トイレッテ？",j:"トイレは どこですか？",e:"🚻",sc:"おみせ"},
+  // あそび・ともだち
+  {g:"Darf ich mitspielen?",k:"ダルフ・イッヒ・ミットシュピーレン？",j:"いっしょに あそんでいい？",e:"🎈",sc:"あそび"},
+  {g:"Ich bin dran!",k:"イッヒ・ビン・ドラン",j:"わたしの ばん！",e:"☝️",sc:"あそび"},
+  {g:"Du bist dran.",k:"ドゥ・ビスト・ドラン",j:"あなたの ばんだよ",e:"👉",sc:"あそび"},
+  {g:"Fangen wir an!",k:"ファンゲン・ヴィア・アン",j:"はじめよう！",e:"🏁",sc:"あそび"},
+  {g:"Das war lustig!",k:"ダス・ヴァー・ルスティヒ",j:"たのしかった！",e:"😆",sc:"あそび"},
+  {g:"Kommst du mit?",k:"コムスト・ドゥ・ミット？",j:"いっしょに くる？",e:"🤝",sc:"あそび"},
+  {g:"Wollen wir Freunde sein?",k:"ヴォレン・ヴィア・フロインデ・ザイン？",j:"ともだちに なろう？",e:"👭",sc:"あそび"},
+  {g:"Bis morgen!",k:"ビス・モルゲン",j:"また あした！",e:"👋",sc:"あそび"},
+  {g:"Das ist meins.",k:"ダス・イスト・マインス",j:"これは わたしの",e:"🎒",sc:"あそび"},
+  {g:"Hör auf, bitte!",k:"ヘーア・アウフ、ビッテ",j:"やめて！",e:"✋",sc:"あそび"},
+  {g:"Tut mir leid.",k:"トゥート・ミア・ライト",j:"ごめんね",e:"🙇",sc:"あそび"},
+  {g:"Macht nichts!",k:"マハト・ニヒツ",j:"だいじょうぶ、きにしないで",e:"👌",sc:"あそび"},
+  // からだ・きもち
+  {g:"Mir ist kalt.",k:"ミア・イスト・カルト",j:"さむい",e:"🥶",sc:"きもち"},
+  {g:"Mir ist heiß.",k:"ミア・イスト・ハイス",j:"あつい",e:"🥵",sc:"きもち"},
+  {g:"Ich bin müde.",k:"イッヒ・ビン・ミューデ",j:"つかれた・ねむい",e:"😪",sc:"きもち"},
+  {g:"Ich habe Bauchweh.",k:"イッヒ・ハーベ・バウホヴェー",j:"おなかが いたい",e:"🤕",sc:"きもち"},
+  {g:"Mir ist schlecht.",k:"ミア・イスト・シュレヒト",j:"きぶんが わるい",e:"🤢",sc:"きもち"},
+  {g:"Ich habe Angst.",k:"イッヒ・ハーベ・アングスト",j:"こわい",e:"😨",sc:"きもち"},
+  {g:"Ich bin traurig.",k:"イッヒ・ビン・トラウリヒ",j:"かなしい",e:"😢",sc:"きもち"},
+  {g:"Ich freue mich!",k:"イッヒ・フロイエ・ミッヒ",j:"うれしい！たのしみ！",e:"🤩",sc:"きもち"},
+  {g:"Ich vermisse Japan.",k:"イッヒ・フェアミッセ・ヤーパン",j:"にほんが こいしい",e:"🇯🇵",sc:"きもち"},
+  {g:"Alles gut!",k:"アレス・グート",j:"ぜんぶ だいじょうぶ！",e:"👍",sc:"きもち"},
+  // おでかけ
+  {g:"Wohin gehen wir?",k:"ヴォーヒン・ゲーエン・ヴィア？",j:"どこに いくの？",e:"🗺️",sc:"おでかけ"},
+  {g:"Sind wir bald da?",k:"ズィント・ヴィア・バルト・ダー？",j:"もうすぐ つく？",e:"🚆",sc:"おでかけ"},
+  {g:"Ich muss aufs Klo.",k:"イッヒ・ムス・アウフス・クロー",j:"トイレに いきたい",e:"🚽",sc:"おでかけ"},
+  {g:"Warte auf mich!",k:"ヴァルテ・アウフ・ミッヒ",j:"まって！",e:"🏃‍♀️",sc:"おでかけ"},
+  {g:"Schau mal!",k:"シャウ・マール",j:"みて！",e:"👀",sc:"おでかけ"},
+  {g:"Was ist das?",k:"ヴァス・イスト・ダス？",j:"これ なに？",e:"❓",sc:"おでかけ"},
+  {g:"Ich habe mich verlaufen.",k:"イッヒ・ハーベ・ミッヒ・フェアラウフェン",j:"まいごに なりました",e:"🆘",sc:"おでかけ"},
+  {g:"Ich wohne in Wien.",k:"イッヒ・ヴォーネ・イン・ヴィーン",j:"ウィーンに すんでいます",e:"🏙️",sc:"おでかけ"},
+  // きまりもんく
+  {g:"Entschuldigung, darf ich?",k:"エントシュルディグング、ダルフ・イッヒ？",j:"すみません、いいですか？",e:"🙏",sc:"きまりもんく"},
+  {g:"Ja, gerne!",k:"ヤー、ゲルネ",j:"はい、よろこんで！",e:"😊",sc:"きまりもんく"},
+  {g:"Nein, danke.",k:"ナイン、ダンケ",j:"いいえ、けっこうです",e:"🙅‍♀️",sc:"きまりもんく"},
+  {g:"Vielen Dank!",k:"フィーレン・ダンク",j:"どうも ありがとう！",e:"💐",sc:"きまりもんく"},
+  {g:"Gern geschehen!",k:"ゲルン・ゲシェーエン",j:"どういたしまして",e:"🤗",sc:"きまりもんく"},
+  {g:"Alles Gute zum Geburtstag!",k:"アレス・グーテ・ツム・ゲブルツターク",j:"おたんじょうび おめでとう！",e:"🎂",sc:"きまりもんく"},
+  {g:"Frohe Weihnachten!",k:"フローエ・ヴァイナハテン",j:"メリークリスマス！",e:"🎄",sc:"きまりもんく"},
+  {g:"Gesundheit!",k:"ゲズントハイト",j:"（くしゃみに）おだいじに！",e:"🤧",sc:"きまりもんく"},
+].map(p=>({...p,t:"まいにち"}));
+
+// せんせいが きょうしつで いう ことば（きいて → えを えらぶ）
+const TEACHER = [
+  {g:"Setzt euch!",k:"ゼッツト・オイヒ",j:"すわって",e:"🪑"},
+  {g:"Steht auf!",k:"シュテート・アウフ",j:"たって",e:"🧍"},
+  {g:"Hört zu!",k:"ヘールト・ツー",j:"きいて",e:"👂"},
+  {g:"Seid leise!",k:"ザイト・ライゼ",j:"しずかに",e:"🤫"},
+  {g:"Schaut her!",k:"シャウト・ヘア",j:"こっちを みて",e:"👀"},
+  {g:"Kommt her!",k:"コムト・ヘア",j:"こっちに きて",e:"👋"},
+  {g:"Macht die Bücher auf!",k:"マハト・ディ・ビューヒャー・アウフ",j:"ほんを ひらいて",e:"📖"},
+  {g:"Macht die Bücher zu!",k:"マハト・ディ・ビューヒャー・ツー",j:"ほんを とじて",e:"📕"},
+  {g:"Nehmt einen Stift!",k:"ネームト・アイネン・シュティフト",j:"えんぴつを もって",e:"✏️"},
+  {g:"Hände waschen!",k:"ヘンデ・ヴァッシェン",j:"てを あらって",e:"🧼"},
+  {g:"Räumt auf!",k:"ロイムト・アウフ",j:"かたづけて",e:"🧹"},
+  {g:"Zieht die Jacke an!",k:"ツィート・ディ・ヤッケ・アン",j:"ジャケットを きて",e:"🧥"},
+  {g:"Stellt euch an!",k:"シュテルト・オイヒ・アン",j:"ならんで",e:"🚶‍♀️🚶"},
+  {g:"Jetzt ist Pause.",k:"イェッツト・イスト・パウゼ",j:"やすみじかん だよ",e:"⏰"},
+  {g:"Gut gemacht!",k:"グート・ゲマハト",j:"よく できました",e:"👏"},
+  {g:"Es ist Zeit zu gehen.",k:"エス・イスト・ツァイト・ツー・ゲーエン",j:"かえる じかん",e:"🏠"},
+].map(p=>({...p,t:"せんせい"}));
+
+// かいわ: しつもん q → こたえ g（g/k/j は こたえ）
+const CONV = [
+  {q:"Wie heißt du?",qk:"ヴィー・ハイスト・ドゥ",qj:"なまえは？",g:"Ich heiße Rin.",k:"イッヒ・ハイセ・リン",j:"りんです",e:"👧"},
+  {q:"Wie alt bist du?",qk:"ヴィー・アルト・ビスト・ドゥ",qj:"なんさい？",g:"Ich bin sechs.",k:"イッヒ・ビン・ゼクス",j:"6さいです",e:"🎂"},
+  {q:"Wie geht's?",qk:"ヴィー・ゲーツ",qj:"げんき？",g:"Gut, danke!",k:"グート、ダンケ",j:"げんき、ありがとう",e:"😊"},
+  {q:"Woher kommst du?",qk:"ヴォーヘア・コムスト・ドゥ",qj:"どこから きたの？",g:"Aus Japan.",k:"アウス・ヤーパン",j:"にほんから",e:"🇯🇵"},
+  {q:"Wo wohnst du?",qk:"ヴォー・ヴォーンスト・ドゥ",qj:"どこに すんでるの？",g:"In Wien.",k:"イン・ヴィーン",j:"ウィーンに",e:"🏙️"},
+  {q:"Was ist das?",qk:"ヴァス・イスト・ダス",qj:"これ なに？",g:"Das ist ein Hund.",k:"ダス・イスト・アイン・フント",j:"いぬだよ",e:"🐶"},
+  {q:"Wer ist das?",qk:"ヴェア・イスト・ダス",qj:"これ だれ？",g:"Das ist meine Mama.",k:"ダス・イスト・マイネ・ママ",j:"わたしの ママ",e:"👩"},
+  {q:"Magst du Eis?",qk:"マークスト・ドゥ・アイス",qj:"アイス すき？",g:"Ja, sehr!",k:"ヤー、ゼーア",j:"うん、だいすき！",e:"🍦"},
+  {q:"Hast du Hunger?",qk:"ハスト・ドゥ・フンガー",qj:"おなか すいた？",g:"Ja, ich habe Hunger.",k:"ヤー、イッヒ・ハーベ・フンガー",j:"うん、すいた",e:"🍞"},
+  {q:"Willst du spielen?",qk:"ヴィルスト・ドゥ・シュピーレン",qj:"あそぶ？",g:"Ja, gerne!",k:"ヤー、ゲルネ",j:"うん、よろこんで！",e:"🎈"},
+  {q:"Was machst du?",qk:"ヴァス・マハスト・ドゥ",qj:"なに してるの？",g:"Ich male.",k:"イッヒ・マーレ",j:"えを かいてる",e:"🎨"},
+  {q:"Was ist deine Lieblingsfarbe?",qk:"ヴァス・イスト・ダイネ・リーブリングスファルベ",qj:"すきな いろは？",g:"Rosa!",k:"ローザ",j:"ピンク！",e:"🌸"},
+  {q:"Hast du ein Haustier?",qk:"ハスト・ドゥ・アイン・ハウスティーア",qj:"ペット いる？",g:"Nein, leider nicht.",k:"ナイン、ライダー・ニヒト",j:"ううん、いないの",e:"🙅"},
+  {q:"Tut es weh?",qk:"トゥート・エス・ヴェー",qj:"いたい？",g:"Ja, ein bisschen.",k:"ヤー、アイン・ビスヒェン",j:"うん、すこし",e:"🤕"},
+  {q:"Wie spät ist es?",qk:"ヴィー・シュペート・イスト・エス",qj:"いま なんじ？",g:"Es ist drei Uhr.",k:"エス・イスト・ドライ・ウーア",j:"3じだよ",e:"🕒"},
+  {q:"Danke schön!",qk:"ダンケ・シェーン",qj:"ありがとう！",g:"Bitte schön!",k:"ビッテ・シェーン",j:"どういたしまして",e:"🤲"},
+].map(p=>({...p,t:"かいわ"}));
+const PH=[...DAILY.map(p=>({...p,t:"フレーズ:"+p.sc})),...PHRASES.map(p=>({...p,t:"フレーズ:がっこう"})),...TEACHER.map(p=>({...p,t:"フレーズ:せんせい"}))];
+const ALL=[...WORDS,...NUMBERS,...DAYS,...MONTHS,...PH];
+const THEMES=["ぜんぶ（たんご）",...new Set([...WORDS,...NUMBERS,...DAYS,...MONTHS].map(w=>w.t)),"フレーズ ぜんぶ",...new Set(PH.map(p=>p.t))];
 const STICKERS=["🐰","🐶","🐱","🐼","🦊","🐧","🦄","🐬","🐢","🦋","🚃","🚄","🚂","🚌","🎡","🎢","🎠","🍰","🍩","🍭","🍦","🧁","🍓","🌈","⭐","🎀","🎈","🌻","🧸","🎨"];
 const RARE=["🦖","🐉","🦩","🚀","🛸","🏰","🎆","👑","💎","🦚","🧜‍♀️","🧚","🎪","🦢","🌟"];
 const PRAISE=["とった！","はやい！","すごい！","Super!","Toll!","やったね！"];
@@ -366,7 +511,7 @@ let mastery={}; try{ mastery=JSON.parse(localStorage.getItem("deutsch_mastery")|
 function bump(o,ok){ const b=mastery[o.g]||0; mastery[o.g]= ok?Math.min(3,b+1):Math.max(0,b-1); localStorage.setItem("deutsch_mastery",JSON.stringify(mastery)); }
 
 /* ---- 設定 ---- */
-let dir="j2d", lv=0, N=9, players=1, theme="ぜんぶ";
+let dir="j2d", lv=0, N=9, players=1, theme="ぜんぶ（たんご）";
 function bindOpts(id,attr,setter){ $(id).querySelectorAll(".op").forEach(o=>o.onclick=()=>{ $(id).querySelectorAll(".op").forEach(x=>x.classList.toggle("on",x===o)); setter(o.dataset[attr]); }); }
 bindOpts("dirOpts","dir",v=>dir=v); bindOpts("lvOpts","lv",v=>lv=parseInt(v,10)); bindOpts("nOpts","n",v=>N=parseInt(v,10)); bindOpts("pOpts","p",v=>players=parseInt(v,10));
 function renderThemes(){ const w=$("themes"); w.innerHTML=""; THEMES.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.className=t===theme?"on":"";b.onclick=()=>{theme=t;renderThemes();};w.appendChild(b);}); }
@@ -375,16 +520,19 @@ renderThemes();
 /* ---- ゲーム ---- */
 let deck=[], order=[], qi=0, cur=null, curDir="j2d", score=0, s1=0, s2=0, miss=0, t0=0, tq=0, timerId=null, locked=false, hinted=false, firstTry=true;
 const disp=w=>w.num?w.j:(w.e||"");
-function pool(){ let p= theme==="ぜんぶ" ? ALL : ALL.filter(w=>w.t===theme); if(p.length<N) p=ALL; return p; }
+function pool(){ let p= theme==="ぜんぶ（たんご）" ? ALL.filter(w=>!w.sc && !/^フレーズ/.test(w.t)) : theme==="フレーズ ぜんぶ" ? PH : ALL.filter(w=>w.t===theme); if(p.length<N) p=ALL; return p; }
+const isPhrase=w=>/^フレーズ/.test(w.t);
 function fudaHTML(w,side){ // side: "de" or "ja"
   const showEmoji = lv<=1;
   const em = showEmoji && !w.num ? `<div class="em">${w.e||""}</div>` : "";
-  if(side==="de") return (w.num&&showEmoji?`<div class="num">${w.j}</div>`:em)+`<div class="tx de">${w.g}</div>`+(lv===0?`<div class="ka">${w.k}</div>`:"");
-  return w.num ? `<div class="num">${w.j}</div>` : em+`<div class="tx">${w.j}</div>`;
+  const ph=isPhrase(w)?' style="font-size:15px"':"";
+  if(side==="de") return (w.num&&showEmoji?`<div class="num">${w.j}</div>`:em)+`<div class="tx de"${ph}>${w.g}</div>`+(lv===0?`<div class="ka">${w.k}</div>`:"");
+  return w.num ? `<div class="num">${w.j}</div>` : em+`<div class="tx"${ph}>${w.j}</div>`;
 }
 function yomiHTML(w,side){ // 読み札: side は 読み上げる言語
   const em = (lv===0||hinted) && !w.num ? `<div class="em">${w.e||""}</div>` : (lv>=1 && !w.num ? `<button class="hintb" id="hintBtn">💡 ヒント（え）</button>`:"");
-  const tx = side==="ja" ? `<div class="tx">${w.num?w.j:w.j}</div>` : `<div class="tx de">${w.g}</div>`+(lv===0?`<div class="ka">${w.k}</div>`:"");
+  const ph=isPhrase(w)?' style="font-size:24px"':"";
+  const tx = side==="ja" ? `<div class="tx"${ph}>${w.j}</div>` : `<div class="tx de"${ph}>${w.g}</div>`+(lv===0?`<div class="ka">${w.k}</div>`:"");
   const lab = side==="ja" ? "🇯🇵 よみふだ：にほんご → 🇩🇪 ドイツごの ふだを さがそう" : "🇩🇪 よみふだ：ドイツご → 🇯🇵 にほんごの ふだを さがそう";
   return `<div class="lab">${lab}</div>${em}${tx}<button class="speak" id="replay">🔊</button>`;
 }
@@ -446,8 +594,8 @@ function finish(){
 
 /* ---- 印刷: えふだ（ドイツご＋え）と よみふだ（にほんご） ---- */
 function renderPrint(){
-  const p = theme==="ぜんぶ" ? ALL : ALL.filter(w=>w.t===theme);
-  const words = theme==="ぜんぶ" ? shuffle(p).slice(0, Math.max(N,24)) : shuffle(p).slice(0,48);
+  const p = pool();
+  const words = shuffle(p).slice(0, 48);
   let h="";
   const per=12;
   for(let i=0;i<words.length;i+=per){
@@ -466,7 +614,7 @@ $("start").onclick=startGame;
 $("quit").onclick=()=>{ clearInterval(timerId); deck.forEach(w=>delete w._taken); show("home"); };
 $("onemore").onclick=startGame; $("toHome").onclick=()=>show("home");
 $("bookBtn").onclick=()=>{renderBook();show("book");}; $("bookBack").onclick=()=>show("home");
-$("printBtn").onclick=()=>{ const t=theme==="ぜんぶ"?"":"?t="+encodeURIComponent(theme); $("printBtn").href="./karuta-print.html"+t; };
+$("printBtn").onclick=()=>{ const t=/ぜんぶ/.test(theme)?"":"?t="+encodeURIComponent(theme); $("printBtn").href="./karuta-print.html"+t; };
 updateBookN();
 </script>
 </body>

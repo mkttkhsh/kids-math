@@ -156,6 +156,7 @@
       <div class="mode" data-mode="article"><div class="em">👑</div><div class="tt">der・die・das</div><div class="dd">ことばの「かんむり」を あてる</div></div>
       <div class="mode" data-mode="spell"><div class="em">🔤</div><div class="tt">つづり</div><div class="dd">もじを ならべて ことばを つくる</div></div>
       <div class="mode" data-mode="sentence"><div class="em">🧱</div><div class="tt">ぶんを つくる</div><div class="dd">ことばを ならべて フレーズに</div></div>
+      <div class="mode" data-mode="daily"><div class="em">💬</div><div class="tt">まいにちの ことば</div><div class="dd">おうち・たべる・おみせ・あそび・きもち・おでかけ</div></div>
       <div class="mode" data-mode="teacher"><div class="em">🧑‍🏫</div><div class="tt">せんせいの ことば</div><div class="dd">きいて、なにを するか えらぶ</div></div>
       <div class="mode" data-mode="conv"><div class="em">💬</div><div class="tt">かいわ</div><div class="dd">しつもんに こたえよう</div></div>
       <div class="mode" data-mode="time"><div class="em">⚡</div><div class="tt">タイムアタック</div><div class="dd">60びょうで なんもん できる？</div></div>
@@ -422,6 +423,78 @@ const PHRASES = [
   {g:"Nein, danke.",k:"ナイン、ダンケ",j:"いいえ、けっこうです",e:"👋"},
 ].map(p=>({...p,t:"フレーズ"}));
 
+
+// まいにちの ことば（ばめん: sc）
+const DAILY = [
+  // おうち
+  {g:"Ich bin wach!",k:"イッヒ・ビン・ヴァッハ",j:"おきたよ！",e:"🌅",sc:"おうち"},
+  {g:"Ich habe gut geschlafen.",k:"イッヒ・ハーベ・グート・ゲシュラーフェン",j:"よく ねむれた",e:"😴",sc:"おうち"},
+  {g:"Wo ist meine Jacke?",k:"ヴォー・イスト・マイネ・ヤッケ？",j:"わたしの ジャケットは どこ？",e:"🧥",sc:"おうち"},
+  {g:"Ich bin fertig!",k:"イッヒ・ビン・フェアティヒ",j:"できた！／おわった！",e:"✅",sc:"おうち"},
+  {g:"Kannst du mir helfen?",k:"カンスト・ドゥ・ミア・ヘルフェン？",j:"てつだって くれる？",e:"🙋",sc:"おうち"},
+  {g:"Ich gehe schlafen.",k:"イッヒ・ゲーエ・シュラーフェン",j:"ねるね",e:"🛏️",sc:"おうち"},
+  {g:"Schlaf gut!",k:"シュラーフ・グート",j:"おやすみ、よく ねてね",e:"🌙",sc:"おうち"},
+  {g:"Ich liebe dich.",k:"イッヒ・リーベ・ディッヒ",j:"だいすき",e:"💖",sc:"おうち"},
+  // たべる
+  {g:"Ich habe Hunger.",k:"イッヒ・ハーベ・フンガー",j:"おなか すいた",e:"🍞",sc:"たべる"},
+  {g:"Ich habe Durst.",k:"イッヒ・ハーベ・ドゥルスト",j:"のどが かわいた",e:"💧",sc:"たべる"},
+  {g:"Guten Appetit!",k:"グーテン・アペティート",j:"いただきます（めしあがれ）",e:"🍽️",sc:"たべる"},
+  {g:"Das schmeckt gut!",k:"ダス・シュメクト・グート",j:"おいしい！",e:"😋",sc:"たべる"},
+  {g:"Ich mag das nicht.",k:"イッヒ・マーク・ダス・ニヒト",j:"これ すきじゃない",e:"🙅",sc:"たべる"},
+  {g:"Noch mehr, bitte.",k:"ノッホ・メーア、ビッテ",j:"おかわり ください",e:"🍚",sc:"たべる"},
+  {g:"Ich bin satt.",k:"イッヒ・ビン・ザット",j:"おなか いっぱい",e:"😊",sc:"たべる"},
+  {g:"Darf ich ein Eis haben?",k:"ダルフ・イッヒ・アイン・アイス・ハーベン？",j:"アイス たべてもいい？",e:"🍦",sc:"たべる"},
+  // おみせ
+  {g:"Was kostet das?",k:"ヴァス・コステット・ダス？",j:"これ いくら？",e:"💶",sc:"おみせ"},
+  {g:"Ich möchte das, bitte.",k:"イッヒ・メヒテ・ダス、ビッテ",j:"これ ください",e:"🛒",sc:"おみせ"},
+  {g:"Eine Semmel, bitte.",k:"アイネ・ゼンメル、ビッテ",j:"パン（ゼンメル）を ひとつ ください",e:"🥖",sc:"おみせ"},
+  {g:"Danke, das ist alles.",k:"ダンケ、ダス・イスト・アレス",j:"ありがとう、それで ぜんぶです",e:"🧾",sc:"おみせ"},
+  {g:"Haben Sie das in Rosa?",k:"ハーベン・ズィー・ダス・イン・ローザ？",j:"これの ピンクは ありますか？",e:"🌸",sc:"おみせ"},
+  {g:"Wo ist die Toilette?",k:"ヴォー・イスト・ディ・トイレッテ？",j:"トイレは どこですか？",e:"🚻",sc:"おみせ"},
+  // あそび・ともだち
+  {g:"Darf ich mitspielen?",k:"ダルフ・イッヒ・ミットシュピーレン？",j:"いっしょに あそんでいい？",e:"🎈",sc:"あそび"},
+  {g:"Ich bin dran!",k:"イッヒ・ビン・ドラン",j:"わたしの ばん！",e:"☝️",sc:"あそび"},
+  {g:"Du bist dran.",k:"ドゥ・ビスト・ドラン",j:"あなたの ばんだよ",e:"👉",sc:"あそび"},
+  {g:"Fangen wir an!",k:"ファンゲン・ヴィア・アン",j:"はじめよう！",e:"🏁",sc:"あそび"},
+  {g:"Das war lustig!",k:"ダス・ヴァー・ルスティヒ",j:"たのしかった！",e:"😆",sc:"あそび"},
+  {g:"Kommst du mit?",k:"コムスト・ドゥ・ミット？",j:"いっしょに くる？",e:"🤝",sc:"あそび"},
+  {g:"Wollen wir Freunde sein?",k:"ヴォレン・ヴィア・フロインデ・ザイン？",j:"ともだちに なろう？",e:"👭",sc:"あそび"},
+  {g:"Bis morgen!",k:"ビス・モルゲン",j:"また あした！",e:"👋",sc:"あそび"},
+  {g:"Das ist meins.",k:"ダス・イスト・マインス",j:"これは わたしの",e:"🎒",sc:"あそび"},
+  {g:"Hör auf, bitte!",k:"ヘーア・アウフ、ビッテ",j:"やめて！",e:"✋",sc:"あそび"},
+  {g:"Tut mir leid.",k:"トゥート・ミア・ライト",j:"ごめんね",e:"🙇",sc:"あそび"},
+  {g:"Macht nichts!",k:"マハト・ニヒツ",j:"だいじょうぶ、きにしないで",e:"👌",sc:"あそび"},
+  // からだ・きもち
+  {g:"Mir ist kalt.",k:"ミア・イスト・カルト",j:"さむい",e:"🥶",sc:"きもち"},
+  {g:"Mir ist heiß.",k:"ミア・イスト・ハイス",j:"あつい",e:"🥵",sc:"きもち"},
+  {g:"Ich bin müde.",k:"イッヒ・ビン・ミューデ",j:"つかれた・ねむい",e:"😪",sc:"きもち"},
+  {g:"Ich habe Bauchweh.",k:"イッヒ・ハーベ・バウホヴェー",j:"おなかが いたい",e:"🤕",sc:"きもち"},
+  {g:"Mir ist schlecht.",k:"ミア・イスト・シュレヒト",j:"きぶんが わるい",e:"🤢",sc:"きもち"},
+  {g:"Ich habe Angst.",k:"イッヒ・ハーベ・アングスト",j:"こわい",e:"😨",sc:"きもち"},
+  {g:"Ich bin traurig.",k:"イッヒ・ビン・トラウリヒ",j:"かなしい",e:"😢",sc:"きもち"},
+  {g:"Ich freue mich!",k:"イッヒ・フロイエ・ミッヒ",j:"うれしい！たのしみ！",e:"🤩",sc:"きもち"},
+  {g:"Ich vermisse Japan.",k:"イッヒ・フェアミッセ・ヤーパン",j:"にほんが こいしい",e:"🇯🇵",sc:"きもち"},
+  {g:"Alles gut!",k:"アレス・グート",j:"ぜんぶ だいじょうぶ！",e:"👍",sc:"きもち"},
+  // おでかけ
+  {g:"Wohin gehen wir?",k:"ヴォーヒン・ゲーエン・ヴィア？",j:"どこに いくの？",e:"🗺️",sc:"おでかけ"},
+  {g:"Sind wir bald da?",k:"ズィント・ヴィア・バルト・ダー？",j:"もうすぐ つく？",e:"🚆",sc:"おでかけ"},
+  {g:"Ich muss aufs Klo.",k:"イッヒ・ムス・アウフス・クロー",j:"トイレに いきたい",e:"🚽",sc:"おでかけ"},
+  {g:"Warte auf mich!",k:"ヴァルテ・アウフ・ミッヒ",j:"まって！",e:"🏃‍♀️",sc:"おでかけ"},
+  {g:"Schau mal!",k:"シャウ・マール",j:"みて！",e:"👀",sc:"おでかけ"},
+  {g:"Was ist das?",k:"ヴァス・イスト・ダス？",j:"これ なに？",e:"❓",sc:"おでかけ"},
+  {g:"Ich habe mich verlaufen.",k:"イッヒ・ハーベ・ミッヒ・フェアラウフェン",j:"まいごに なりました",e:"🆘",sc:"おでかけ"},
+  {g:"Ich wohne in Wien.",k:"イッヒ・ヴォーネ・イン・ヴィーン",j:"ウィーンに すんでいます",e:"🏙️",sc:"おでかけ"},
+  // きまりもんく
+  {g:"Entschuldigung, darf ich?",k:"エントシュルディグング、ダルフ・イッヒ？",j:"すみません、いいですか？",e:"🙏",sc:"きまりもんく"},
+  {g:"Ja, gerne!",k:"ヤー、ゲルネ",j:"はい、よろこんで！",e:"😊",sc:"きまりもんく"},
+  {g:"Nein, danke.",k:"ナイン、ダンケ",j:"いいえ、けっこうです",e:"🙅‍♀️",sc:"きまりもんく"},
+  {g:"Vielen Dank!",k:"フィーレン・ダンク",j:"どうも ありがとう！",e:"💐",sc:"きまりもんく"},
+  {g:"Gern geschehen!",k:"ゲルン・ゲシェーエン",j:"どういたしまして",e:"🤗",sc:"きまりもんく"},
+  {g:"Alles Gute zum Geburtstag!",k:"アレス・グーテ・ツム・ゲブルツターク",j:"おたんじょうび おめでとう！",e:"🎂",sc:"きまりもんく"},
+  {g:"Frohe Weihnachten!",k:"フローエ・ヴァイナハテン",j:"メリークリスマス！",e:"🎄",sc:"きまりもんく"},
+  {g:"Gesundheit!",k:"ゲズントハイト",j:"（くしゃみに）おだいじに！",e:"🤧",sc:"きまりもんく"},
+].map(p=>({...p,t:"まいにち"}));
+
 // せんせいが きょうしつで いう ことば（きいて → えを えらぶ）
 const TEACHER = [
   {g:"Setzt euch!",k:"ゼッツト・オイヒ",j:"すわって",e:"🪑"},
@@ -585,7 +658,7 @@ function bump(o,ok){
   if(before<3 && mastery[o.g]>=3) newMastered++;
   localStorage.setItem(MKEY,JSON.stringify(mastery));
 }
-const ALL_ITEMS=()=>[...WORDS,...NUMBERS,...DAYS,...MONTHS,...PHRASES,...TEACHER,...CONV];
+const ALL_ITEMS=()=>[...WORDS,...NUMBERS,...DAYS,...MONTHS,...PHRASES,...DAILY,...TEACHER,...CONV];
 function renderProgress(){
   const all=ALL_ITEMS(), n=all.filter(isMastered).length;
   $("progN").textContent=n; $("progT").textContent=all.length; $("progFill").style.width=(100*n/all.length)+"%";
@@ -619,6 +692,7 @@ function buildQueue(){
   const N=10;
   if(mode==="listen"||mode==="word") return smart(byTheme(WORDS),N);
   if(mode==="phrase") return smart(PHRASES,N);
+  if(mode==="daily") return smart(DAILY,N);
   if(mode==="calendar") return smart(CAL,N);
   if(mode==="article") return smart(byTheme(ART),N);
   if(mode==="spell") return smart(byTheme(SPELL),N);
@@ -630,6 +704,7 @@ function buildQueue(){
 }
 function distractors(item, pool, n){
   let same=shuffle(pool.filter(x=>x!==item && x.t===item.t && x.j!==item.j && x.g!==item.g));
+  if(item.sc) same.sort((a,b)=>(b.sc===item.sc)-(a.sc===item.sc));
   const other=shuffle(pool.filter(x=>x!==item && x.t!==item.t));
   if(level.hard){ // にてる ことば（あたまの もじが おなじ）を ゆうせん
     const h=baseWord(item)[0].toLowerCase();
@@ -639,7 +714,7 @@ function distractors(item, pool, n){
   if(d.length<n) d.push(...other.slice(0,n-d.length));
   return d;
 }
-function poolFor(){ return mode==="phrase"?PHRASES : mode==="teacher"?TEACHER : mode==="conv"?CONV : (mode==="calendar"||mode==="time")?[...WORDS,...CAL] : WORDS; }
+function poolFor(){ return mode==="phrase"?PHRASES : mode==="daily"?DAILY : mode==="teacher"?TEACHER : mode==="conv"?CONV : (mode==="calendar"||mode==="time")?[...WORDS,...CAL] : WORDS; }
 
 function startQuiz(m){
   mode=m; queue=buildQueue(); qi=0; results=[]; newMastered=0; clearInterval(timerId); timerId=null;
@@ -680,7 +755,7 @@ function nextQ(){
     st.innerHTML=stimCard(cur);
     addChoices(shuffle([cur,...distractors(cur,pool,n)]), deHTML);
   }
-  else if(mode==="phrase"){
+  else if(mode==="phrase"||mode==="daily"){
     // レベル1以上: 半分は「きいて → いみを えらぶ」
     const reverse = level.id>=1 && (level.hard ? Math.random()<0.5 : qi%2===1);
     if(reverse){
@@ -821,7 +896,7 @@ function finishTime(){
 }
 
 /* ============ カードを みる ============ */
-const THEMES=[...WORD_THEMES,"かず","ようび","つき","フレーズ","せんせい","かいわ"];
+const THEMES=[...WORD_THEMES,"かず","ようび","つき","フレーズ","まいにち","せんせい","かいわ"];
 let theme="あいさつ";
 function renderBrowse(){
   const t=$("themes");t.innerHTML="";
@@ -830,7 +905,7 @@ function renderBrowse(){
   const d=$("deck");d.innerHTML="";
   all.forEach(x=>{const c=document.createElement("div");c.className="fc"+(isMastered(x)?" done":"");
     const am=x.g.match(/^(der|die|das) /); const deCol=am?({der:"#2a6fbf",die:"#c0392b",das:"#1f8a4a"})[am[1]]:"";
-    c.innerHTML=`<div class="em">${x.num?x.j:(x.e||"")}</div><div class="de">${am?`<span style="color:${deCol}">${am[1]}</span> ${baseWord(x)}`:x.g}</div><div class="ka">${x.k}</div><div class="jp">${x.num?"":(x.q?x.q+" → ":"")+x.j}</div>${isMastered(x)?'<div class="chk">✅ おぼえた</div>':""}`;
+    c.innerHTML=`<div class="em">${x.num?x.j:(x.e||"")}</div><div class="de">${am?`<span style="color:${deCol}">${am[1]}</span> ${baseWord(x)}`:x.g}</div><div class="ka">${x.k}</div><div class="jp">${x.num?"":(x.q?x.q+" → ":"")+x.j}${x.sc?`<br><span style="color:#b88;font-size:11px">【${x.sc}】</span>`:""}</div>${isMastered(x)?'<div class="chk">✅ おぼえた</div>':""}`;
     c.onclick=()=>say(x.q?x.q+" "+x.g:x.g);d.appendChild(c);});
 }
 
