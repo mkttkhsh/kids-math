@@ -79,7 +79,7 @@
     .pc{border:1px dashed #999;height:62mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3mm;}
     .pc .em{font-size:28pt;line-height:1.1;} .pc .de{font-size:14pt;font-weight:900;color:#c0392b;margin-top:2mm;}
     .pc .ka{font-size:8pt;color:#a66;} .pc .jp{font-size:16pt;font-weight:900;color:#234;}
-    .pc.yomi{background:#fffbe6;} .pc .tag{font-size:7pt;color:#999;position:relative;top:-2mm;}
+    .pc.yf{background:#fffbe6;} .pc .tag{font-size:7pt;color:#999;position:relative;top:-2mm;}
     @page{size:A4;margin:8mm;}
   }
 </style>
@@ -446,7 +446,8 @@ function finish(){
 
 /* ---- 印刷: えふだ（ドイツご＋え）と よみふだ（にほんご） ---- */
 function renderPrint(){
-  const words = shuffle(pool()).slice(0, Math.max(N,12));
+  const p = theme==="ぜんぶ" ? ALL : ALL.filter(w=>w.t===theme);
+  const words = theme==="ぜんぶ" ? shuffle(p).slice(0, Math.max(N,24)) : shuffle(p).slice(0,48);
   let h="";
   const per=12;
   for(let i=0;i<words.length;i+=per){
@@ -454,7 +455,7 @@ function renderPrint(){
     words.slice(i,i+per).forEach(w=>{ h+=`<div class="pc"><div class="em">${disp(w)}</div><div class="de">${w.g}</div><div class="ka">${w.k}</div></div>`; });
     h+=`</div></div>`;
     h+=`<div class="sheet"><div class="ptitle">🎴 ドイツご カルタ — よみふだ（にほんご／うらに ドイツご）</div><div class="pgrid">`;
-    words.slice(i,i+per).forEach(w=>{ h+=`<div class="pc yomi"><div class="jp">${w.num?w.j:w.j}</div><div class="de" style="font-size:10pt">${w.g}</div><div class="ka">${w.k}</div></div>`; });
+    words.slice(i,i+per).forEach(w=>{ h+=`<div class="pc yf"><div class="jp">${w.num?w.j:w.j}</div><div class="de" style="font-size:10pt">${w.g}</div><div class="ka">${w.k}</div></div>`; });
     h+=`</div></div>`;
   }
   $("printview").innerHTML=h;
