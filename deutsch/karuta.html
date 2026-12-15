@@ -117,7 +117,7 @@
     </div>
     <div class="sec">テーマ</div>
     <div class="themes" id="themes"></div>
-    <div class="btns"><button class="go" id="start">🎴 はじめる</button><button class="printb" id="printBtn">🖨 ふだを いんさつ（えふだ＋よみふだ）</button></div>
+    <div class="btns"><button class="go" id="start">🎴 はじめる</button><a class="printb" id="printBtn" href="./karuta-print.html">🖨 ふだを いんさつ（かみの カルタ）</a></div>
   </div>
 
   <!-- GAME -->
@@ -466,7 +466,7 @@ $("start").onclick=startGame;
 $("quit").onclick=()=>{ clearInterval(timerId); deck.forEach(w=>delete w._taken); show("home"); };
 $("onemore").onclick=startGame; $("toHome").onclick=()=>show("home");
 $("bookBtn").onclick=()=>{renderBook();show("book");}; $("bookBack").onclick=()=>show("home");
-$("printBtn").onclick=()=>{ renderPrint(); setTimeout(()=>window.print(),100); };
+$("printBtn").onclick=()=>{ const t=theme==="ぜんぶ"?"":"?t="+encodeURIComponent(theme); $("printBtn").href="./karuta-print.html"+t; };
 updateBookN();
 </script>
 </body>

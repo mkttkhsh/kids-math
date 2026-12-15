@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ドイツご カルタ — いんさつ</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;color:#234;background:#f5eeea;}
+  .panel{background:#fff;border-bottom:2px solid #ffd0c8;padding:12px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:14px;position:sticky;top:0;z-index:5;}
+  .panel .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;} .panel b{color:#c0392b;margin-right:4px;}
+  .chip{border:2px solid #ffd0c8;background:#fff8f2;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:800;font-size:13px;color:#456;user-select:none;}
+  .chip.on{background:#c0392b;color:#fff;border-color:#c0392b;}
+  .btn{font-size:15px;font-weight:900;padding:9px 16px;border-radius:12px;border:none;cursor:pointer;background:#5bb98c;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.14);}
+  .btn.sub{background:#f0a030;} .btn.home{background:#fff;color:#c0392b;border:2px solid #ffd0c8;box-shadow:none;text-decoration:none;font-size:13px;padding:8px 12px;}
+  .note{width:100%;text-align:center;font-size:12px;color:#789;line-height:1.6;}
+  .info{width:100%;text-align:center;font-size:13px;font-weight:800;color:#c0392b;}
+
+  .sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:8mm;box-shadow:0 4px 18px rgba(0,0,0,.12);}
+  .ptitle{font-size:9pt;color:#789;margin:0 0 2mm;font-weight:800;display:flex;justify-content:space-between;}
+  .grid{display:grid;}
+  .grid.m{grid-template-columns:repeat(4,1fr);} .grid.l{grid-template-columns:repeat(3,1fr);}
+  .pc{border:1px dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm;position:relative;overflow:hidden;}
+  .m .pc{height:66mm;} .l .pc{height:88mm;}
+  .pc .no{position:absolute;left:2mm;top:1.5mm;font-size:7pt;color:#aab;font-weight:800;}
+  .pc .em{line-height:1.1;} .m .pc .em{font-size:30pt;} .l .pc .em{font-size:44pt;}
+  .pc .de{font-weight:900;color:#c0392b;margin-top:2mm;line-height:1.15;} .m .pc .de{font-size:14pt;} .l .pc .de{font-size:19pt;}
+  .pc .de.der{color:#2a6fbf;} .pc .de.die{color:#c0392b;} .pc .de.das{color:#1f8a4a;}
+  .pc .ka{color:#a66;font-weight:700;} .m .pc .ka{font-size:8pt;} .l .pc .ka{font-size:10pt;}
+  .pc .jp{font-weight:900;color:#234;} .m .pc .jp{font-size:17pt;} .l .pc .jp{font-size:22pt;}
+  .pc .jp.sm{font-size:8pt;color:#789;font-weight:700;margin-top:1mm;}
+  .pc.yf{background:#fffbe6;}
+  .pc.back{background:#fff0f0;}
+  .pc.back .logo{font-size:28pt;} .pc.back .t{font-size:9pt;font-weight:900;color:#c0392b;letter-spacing:1px;}
+  .pc.back.yb{background:#fffbe6;} .pc.back.yb .t{color:#b58a00;}
+  .num{font-weight:900;color:#345;} .m .num{font-size:30pt;} .l .num{font-size:44pt;}
+  @media print{
+    body{background:#fff;} .panel{display:none;}
+    .sheet{margin:0;box-shadow:none;width:auto;min-height:auto;padding:0;page-break-after:always;} .sheet:last-child{page-break-after:auto;}
+    @page{size:A4;margin:8mm;}
+  }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <a class="btn home" href="./karuta.html">← カルタへ</a>
+    <div class="grp"><b>テーマ（いくつでも）</b><span id="themes"></span></div>
+    <div class="grp"><b>サイズ</b><span class="chip on" data-size="m">ふつう（1まいに12）</span><span class="chip" data-size="l">おおきい（1まいに6）</span></div>
+    <div class="grp"><b>とりふだ</b><span class="chip on" id="kaChip">カタカナ</span><span class="chip" id="jpChip">にほんご（ヒント）</span></div>
+    <div class="grp"><b>よみふだ</b><span class="chip on" id="ydeChip">ドイツごも</span><span class="chip on" id="yemChip">え（ちいさく）</span></div>
+    <div class="grp"><span class="chip on" id="noChip">ばんごう（ペアの めじるし）</span><span class="chip" id="backChip">うらめん シート（りょうめん いんさつ用）</span></div>
+    <button class="btn sub" id="regen">🎲 ならべかえ</button>
+    <button class="btn" id="printBtn">🖨 いんさつ</button>
+    <div class="info" id="info"></div>
+    <div class="note">とりふだ（しろ）と よみふだ（きいろ）が おなじ まいすう でます。あつめの かみ（マット紙・ケント紙）に いんさつして、点線で きってね。<br>うらめん シートを オンにすると、とりふだ／よみふだの ページの つぎに うらの ページが でるので、「りょうめん・みじかい へんで とじる（短辺とじ）」で いんさつすると うらに もようが つきます。</div>
+  </div>
+  <div id="pages_out"></div>
+<script>
+const WORDS = [
+  // どうぶつ
+  {g:"der Hund",k:"フント",j:"いぬ",e:"🐶",t:"どうぶつ"},
+  {g:"die Katze",k:"カッツェ",j:"ねこ",e:"🐱",t:"どうぶつ"},
+  {g:"der Hase",k:"ハーゼ",j:"うさぎ",e:"🐰",t:"どうぶつ"},
+  {g:"der Bär",k:"ベア",j:"くま",e:"🐻",t:"どうぶつ"},
+  {g:"die Ente",k:"エンテ",j:"あひる",e:"🦆",t:"どうぶつ"},
+  {g:"der Fisch",k:"フィッシュ",j:"さかな",e:"🐟",t:"どうぶつ"},
+  {g:"die Kuh",k:"クー",j:"うし",e:"🐮",t:"どうぶつ"},
+  {g:"die Maus",k:"マウス",j:"ねずみ",e:"🐭",t:"どうぶつ"},
+  {g:"das Pferd",k:"プフェアト",j:"うま",e:"🐴",t:"どうぶつ"},
+  {g:"der Vogel",k:"フォーゲル",j:"とり",e:"🐦",t:"どうぶつ"},
+  // いろ
+  {g:"rot",k:"ロート",j:"あか",e:"🔴",t:"いろ"},
+  {g:"blau",k:"ブラウ",j:"あお",e:"🔵",t:"いろ"},
+  {g:"gelb",k:"ゲルプ",j:"きいろ",e:"🟡",t:"いろ"},
+  {g:"grün",k:"グリューン",j:"みどり",e:"🟢",t:"いろ"},
+  {g:"orange",k:"オランジェ",j:"オレンジ",e:"🟠",t:"いろ"},
+  {g:"lila",k:"リーラ",j:"むらさき",e:"🟣",t:"いろ"},
+  {g:"rosa",k:"ローザ",j:"ピンク",e:"🌸",t:"いろ"},
+  {g:"braun",k:"ブラウン",j:"ちゃいろ",e:"🟤",t:"いろ"},
+  {g:"schwarz",k:"シュヴァルツ",j:"くろ",e:"⚫",t:"いろ"},
+  {g:"weiß",k:"ヴァイス",j:"しろ",e:"⚪",t:"いろ"},
+  {g:"hellblau",k:"ヘルブラウ",j:"みずいろ",e:"🩵",t:"いろ"},
+  {g:"dunkelblau",k:"ドゥンケルブラウ",j:"こん（くらい あお）",e:"💙",t:"いろ"},
+  {g:"grau",k:"グラウ",j:"はいいろ",e:"🩶",t:"いろ"},
+  // がっこう
+  {g:"die Schule",k:"シューレ",j:"がっこう",e:"🏫",t:"がっこう"},
+  {g:"die Lehrerin",k:"レーレリン",j:"せんせい（おんなの）",e:"👩‍🏫",t:"がっこう"},
+  {g:"der Lehrer",k:"レーラー",j:"せんせい（おとこの）",e:"👨‍🏫",t:"がっこう"},
+  {g:"das Buch",k:"ブーフ",j:"ほん",e:"📖",t:"がっこう"},
+  {g:"der Bleistift",k:"ブライシュティフト",j:"えんぴつ",e:"✏️",t:"がっこう"},
+  {g:"die Schere",k:"シェーレ",j:"はさみ",e:"✂️",t:"がっこう"},
+  {g:"die Schultasche",k:"シュールタッシェ",j:"ランドセル・かばん",e:"🎒",t:"がっこう"},
+  {g:"die Jause",k:"ヤウゼ",j:"おやつ・おべんとう",e:"🥪",t:"がっこう"},
+  {g:"die Pause",k:"パウゼ",j:"やすみじかん",e:"⏰",t:"がっこう"},
+  {g:"das Klo",k:"クロー",j:"トイレ",e:"🚽",t:"がっこう"},
+  {g:"die Freundin",k:"フロインディン",j:"ともだち（おんなの）",e:"👭",t:"がっこう"},
+  {g:"der Freund",k:"フロイント",j:"ともだち（おとこの）",e:"🧑‍🤝‍🧑",t:"がっこう"},
+  // たべもの
+  {g:"das Wasser",k:"ヴァッサー",j:"みず",e:"💧",t:"たべもの"},
+  {g:"der Apfel",k:"アプフェル",j:"りんご",e:"🍎",t:"たべもの"},
+  {g:"das Brot",k:"ブロート",j:"パン",e:"🍞",t:"たべもの"},
+  {g:"die Milch",k:"ミルヒ",j:"ぎゅうにゅう",e:"🥛",t:"たべもの"},
+  {g:"der Kuchen",k:"クーヘン",j:"ケーキ",e:"🍰",t:"たべもの"},
+  {g:"das Eis",k:"アイス",j:"アイスクリーム",e:"🍦",t:"たべもの"},
+  {g:"die Schokolade",k:"ショコラーデ",j:"チョコレート",e:"🍫",t:"たべもの"},
+  {g:"die Banane",k:"バナーネ",j:"バナナ",e:"🍌",t:"たべもの"},
+  {g:"der Saft",k:"ザフト",j:"ジュース",e:"🧃",t:"たべもの"},
+  // あいさつ
+  {g:"Hallo",k:"ハロー",j:"こんにちは",e:"😊",t:"あいさつ"},
+  {g:"Grüß Gott",k:"グリュース・ゴット",j:"こんにちは（ていねい）",e:"👋",t:"あいさつ"},
+  {g:"Servus",k:"セアヴス",j:"やあ／じゃあね",e:"🙋",t:"あいさつ"},
+  {g:"Guten Morgen",k:"グーテン・モルゲン",j:"おはよう",e:"🌅",t:"あいさつ"},
+  {g:"Gute Nacht",k:"グーテ・ナハト",j:"おやすみ",e:"🌙",t:"あいさつ"},
+  {g:"Tschüss",k:"チュス",j:"バイバイ",e:"👋🏻",t:"あいさつ"},
+  {g:"Auf Wiederschauen",k:"アウフ・ヴィーダーシャウエン",j:"さようなら",e:"🚪",t:"あいさつ"},
+  {g:"Danke",k:"ダンケ",j:"ありがとう",e:"🙏",t:"あいさつ"},
+  {g:"Bitte",k:"ビッテ",j:"どうぞ／おねがい",e:"🤲",t:"あいさつ"},
+  {g:"Ja",k:"ヤー",j:"はい",e:"✅",t:"あいさつ"},
+  {g:"Nein",k:"ナイン",j:"いいえ",e:"❌",t:"あいさつ"},
+  // かぞく
+  {g:"die Mama",k:"ママ",j:"ママ",e:"👩",t:"かぞく"},
+  {g:"der Papa",k:"パパ",j:"パパ",e:"👨",t:"かぞく"},
+  {g:"die Oma",k:"オーマ",j:"おばあちゃん",e:"👵",t:"かぞく"},
+  {g:"der Opa",k:"オーパ",j:"おじいちゃん",e:"👴",t:"かぞく"},
+  {g:"die Schwester",k:"シュヴェスター",j:"おねえちゃん・いもうと",e:"👧",t:"かぞく"},
+  {g:"der Bruder",k:"ブルーダー",j:"おにいちゃん・おとうと",e:"👦",t:"かぞく"},
+  {g:"das Baby",k:"ベービー",j:"あかちゃん",e:"👶",t:"かぞく"},
+  {g:"die Familie",k:"ファミーリエ",j:"かぞく",e:"👨‍👩‍👧",t:"かぞく"},
+  // からだ
+  {g:"der Kopf",k:"コプフ",j:"あたま",e:"🙂",t:"からだ"},
+  {g:"das Auge",k:"アウゲ",j:"め",e:"👁️",t:"からだ"},
+  {g:"die Nase",k:"ナーゼ",j:"はな",e:"👃",t:"からだ"},
+  {g:"der Mund",k:"ムント",j:"くち",e:"👄",t:"からだ"},
+  {g:"das Ohr",k:"オーア",j:"みみ",e:"👂",t:"からだ"},
+  {g:"die Hand",k:"ハント",j:"て",e:"✋",t:"からだ"},
+  {g:"der Fuß",k:"フース",j:"あし",e:"🦶",t:"からだ"},
+  {g:"der Bauch",k:"バウホ",j:"おなか",e:"🫃",t:"からだ"},
+  {g:"das Haar",k:"ハール",j:"かみのけ",e:"💇‍♀️",t:"からだ"},
+  {g:"der Zahn",k:"ツァーン",j:"は",e:"🦷",t:"からだ"},
+  // ふく
+  {g:"die Jacke",k:"ヤッケ",j:"ジャケット",e:"🧥",t:"ふく"},
+  {g:"die Hose",k:"ホーゼ",j:"ズボン",e:"👖",t:"ふく"},
+  {g:"das T-Shirt",k:"ティーシャツ",j:"Tシャツ",e:"👕",t:"ふく"},
+  {g:"der Schuh",k:"シュー",j:"くつ",e:"👟",t:"ふく"},
+  {g:"die Mütze",k:"ミュッツェ",j:"ぼうし",e:"🧢",t:"ふく"},
+  {g:"der Schal",k:"シャール",j:"マフラー",e:"🧣",t:"ふく"},
+  {g:"das Kleid",k:"クライト",j:"ワンピース",e:"👗",t:"ふく"},
+  {g:"die Socke",k:"ゾッケ",j:"くつした",e:"🧦",t:"ふく"},
+  // てんき
+  {g:"die Sonne",k:"ゾンネ",j:"たいよう",e:"☀️",t:"てんき"},
+  {g:"der Regen",k:"レーゲン",j:"あめ",e:"🌧️",t:"てんき"},
+  {g:"der Schnee",k:"シュネー",j:"ゆき",e:"❄️",t:"てんき"},
+  {g:"die Wolke",k:"ヴォルケ",j:"くも",e:"☁️",t:"てんき"},
+  {g:"der Wind",k:"ヴィント",j:"かぜ",e:"🌬️",t:"てんき"},
+  {g:"der Regenbogen",k:"レーゲンボーゲン",j:"にじ",e:"🌈",t:"てんき"},
+  {g:"es ist kalt",k:"エス・イスト・カルト",j:"さむい",e:"🥶",t:"てんき"},
+  {g:"es ist heiß",k:"エス・イスト・ハイス",j:"あつい",e:"🥵",t:"てんき"},
+  // おうち
+  {g:"das Haus",k:"ハウス",j:"いえ",e:"🏠",t:"おうち"},
+  {g:"die Tür",k:"テューア",j:"ドア",e:"🚪",t:"おうち"},
+  {g:"das Fenster",k:"フェンスター",j:"まど",e:"🪟",t:"おうち"},
+  {g:"das Bett",k:"ベット",j:"ベッド",e:"🛏️",t:"おうち"},
+  {g:"der Tisch",k:"ティッシュ",j:"つくえ・テーブル",e:"🪑",t:"おうち"},
+  {g:"der Stuhl",k:"シュトゥール",j:"いす",e:"💺",t:"おうち"},
+  {g:"die Küche",k:"キュッヒェ",j:"だいどころ",e:"🍳",t:"おうち"},
+  {g:"das Bad",k:"バート",j:"おふろ",e:"🛁",t:"おうち"},
+  {g:"die Lampe",k:"ランペ",j:"ランプ",e:"💡",t:"おうち"},
+  {g:"der Schlüssel",k:"シュリュッセル",j:"かぎ",e:"🔑",t:"おうち"},
+  // しぜん
+  {g:"der Baum",k:"バウム",j:"き",e:"🌳",t:"しぜん"},
+  {g:"die Blume",k:"ブルーメ",j:"はな",e:"🌸",t:"しぜん"},
+  {g:"der Berg",k:"ベルク",j:"やま",e:"⛰️",t:"しぜん"},
+  {g:"der See",k:"ゼー",j:"みずうみ",e:"🏞️",t:"しぜん"},
+  {g:"der Stern",k:"シュテルン",j:"ほし",e:"⭐",t:"しぜん"},
+  {g:"der Mond",k:"モーント",j:"つき",e:"🌙",t:"しぜん"},
+  {g:"das Gras",k:"グラース",j:"くさ",e:"🌿",t:"しぜん"},
+  {g:"der Wald",k:"ヴァルト",j:"もり",e:"🌲",t:"しぜん"},
+  // どうさ
+  {g:"laufen",k:"ラウフェン",j:"はしる",e:"🏃‍♀️",t:"どうさ"},
+  {g:"essen",k:"エッセン",j:"たべる",e:"🍽️",t:"どうさ"},
+  {g:"trinken",k:"トリンケン",j:"のむ",e:"🥤",t:"どうさ"},
+  {g:"schlafen",k:"シュラーフェン",j:"ねる",e:"😴",t:"どうさ"},
+  {g:"lesen",k:"レーゼン",j:"よむ",e:"📚",t:"どうさ"},
+  {g:"malen",k:"マーレン",j:"えを かく",e:"🎨",t:"どうさ"},
+  {g:"singen",k:"ジンゲン",j:"うたう",e:"🎤",t:"どうさ"},
+  {g:"tanzen",k:"タンツェン",j:"おどる",e:"💃",t:"どうさ"},
+  {g:"spielen",k:"シュピーレン",j:"あそぶ",e:"🎈",t:"どうさ"},
+  {g:"springen",k:"シュプリンゲン",j:"ジャンプする",e:"🤸",t:"どうさ"},
+  {g:"schwimmen",k:"シュヴィメン",j:"およぐ",e:"🏊‍♀️",t:"どうさ"},
+  {g:"lachen",k:"ラッヘン",j:"わらう",e:"😆",t:"どうさ"},
+  // のりもの
+  {g:"der Zug",k:"ツーク",j:"でんしゃ",e:"🚆",t:"のりもの"},
+  {g:"das Auto",k:"アウト",j:"くるま",e:"🚗",t:"のりもの"},
+  {g:"der Bus",k:"ブス",j:"バス",e:"🚌",t:"のりもの"},
+  {g:"das Fahrrad",k:"ファーラート",j:"じてんしゃ",e:"🚲",t:"のりもの"},
+  {g:"das Flugzeug",k:"フルークツォイク",j:"ひこうき",e:"✈️",t:"のりもの"},
+  {g:"das Schiff",k:"シッフ",j:"ふね",e:"🚢",t:"のりもの"},
+  {g:"die Straßenbahn",k:"シュトラーセンバーン",j:"ろめんでんしゃ（ウィーンの Bim）",e:"🚋",t:"のりもの"},
+  {g:"die U-Bahn",k:"ウーバーン",j:"ちかてつ",e:"🚇",t:"のりもの"},
+  // はんたい
+  {g:"groß",k:"グロース",j:"おおきい",e:"🐘",t:"はんたい"},
+  {g:"klein",k:"クライン",j:"ちいさい",e:"🐜",t:"はんたい"},
+  {g:"schnell",k:"シュネル",j:"はやい",e:"🐆",t:"はんたい"},
+  {g:"langsam",k:"ラングザム",j:"おそい",e:"🐌",t:"はんたい"},
+  {g:"alt",k:"アルト",j:"ふるい",e:"🏚️",t:"はんたい"},
+  {g:"neu",k:"ノイ",j:"あたらしい",e:"✨",t:"はんたい"},
+  {g:"gut",k:"グート",j:"いい",e:"👍",t:"はんたい"},
+  {g:"schlecht",k:"シュレヒト",j:"わるい",e:"👎",t:"はんたい"},
+  {g:"viel",k:"フィール",j:"たくさん",e:"🍬🍬🍬",t:"はんたい"},
+  {g:"wenig",k:"ヴェーニヒ",j:"すこし",e:"🍬",t:"はんたい"},
+  {g:"laut",k:"ラウト",j:"うるさい",e:"📢",t:"はんたい"},
+  {g:"leise",k:"ライゼ",j:"しずか",e:"🤫",t:"はんたい"},
+];
+
+const NUMBERS = [
+  ["eins","アインス"],["zwei","ツヴァイ"],["drei","ドライ"],["vier","フィーア"],["fünf","フュンフ"],
+  ["sechs","ゼクス"],["sieben","ジーベン"],["acht","アハト"],["neun","ノイン"],["zehn","ツェーン"],
+  ["elf","エルフ"],["zwölf","ツヴェルフ"],["dreizehn","ドライツェーン"],["vierzehn","フィアツェーン"],["fünfzehn","フュンフツェーン"],
+  ["sechzehn","ゼヒツェーン"],["siebzehn","ズィープツェーン"],["achtzehn","アハツェーン"],["neunzehn","ノインツェーン"],["zwanzig","ツヴァンツィヒ"],
+].map(([g,k],i)=>({g,k,j:String(i+1),e:"",num:true,t:"かず"}));
+NUMBERS.push(...[
+  ["einundzwanzig","アインウントツヴァンツィヒ",21],["zweiundzwanzig","ツヴァイウントツヴァンツィヒ",22],["dreißig","ドライシヒ",30],["vierzig","フィアツィヒ",40],
+  ["fünfzig","フュンフツィヒ",50],["sechzig","ゼヒツィヒ",60],["siebzig","ズィープツィヒ",70],["achtzig","アハツィヒ",80],["neunzig","ノインツィヒ",90],["hundert","フンダート",100],
+].map(([g,k,n])=>({g,k,j:String(n),e:"",num:true,t:"かず"})));
+
+const DAYS = [
+  ["Montag","モーンターク","げつようび","🌙"],["Dienstag","ディーンスターク","かようび","🔥"],["Mittwoch","ミットヴォッホ","すいようび","💧"],
+  ["Donnerstag","ドンナースターク","もくようび","🌳"],["Freitag","フライターク","きんようび","⭐"],["Samstag","ザムスターク","どようび","🏔️"],["Sonntag","ゾンターク","にちようび","☀️"],
+].map(([g,k,j,e])=>({g,k,j,e,t:"ようび"}));
+
+const MONTHS = [
+  ["Jänner","イェンナー"],["Februar","フェーブルアー"],["März","メルツ"],["April","アプリル"],["Mai","マイ"],["Juni","ユーニ"],
+  ["Juli","ユーリ"],["August","アウグスト"],["September","ゼプテンバー"],["Oktober","オクトーバー"],["November","ノヴェンバー"],["Dezember","デツェンバー"],
+].map(([g,k],i)=>({g,k,j:(i+1)+"がつ",e:"",t:"つき"}));
+const ALL=[...WORDS,...NUMBERS,...DAYS,...MONTHS];
+const THEMES=[...new Set(ALL.map(w=>w.t))];
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+let sel=new Set(["どうぶつ","たべもの"]), size="m", ka=true, jp=false, yde=true, yem=true, no=true, back=false, words=[];
+const q=new URLSearchParams(location.search); if(q.get("t")) sel=new Set(q.get("t").split(",").filter(t=>THEMES.includes(t)));
+function renderThemes(){ const w=$("themes"); w.innerHTML=""; THEMES.forEach(t=>{const c=document.createElement("span");c.className="chip"+(sel.has(t)?" on":"");c.textContent=t+"("+ALL.filter(x=>x.t===t).length+")";
+  c.onclick=()=>{ if(sel.has(t)){ if(sel.size>1) sel.delete(t);} else sel.add(t); renderThemes(); gen(); }; w.appendChild(c);}); }
+function gen(){ words=shuffle(ALL.filter(w=>sel.has(w.t))); render(); }
+const artCls=w=>{const m=w.g.match(/^(der|die|das) /);return m?m[1]:"";};
+const disp=w=>w.num?`<div class="num">${w.j}</div>`:`<div class="em">${w.e||""}</div>`;
+function render(){
+  const per = size==="m"?12:6; let h="";
+  const pages=Math.ceil(words.length/per);
+  for(let p=0;p<pages;p++){ const ws=words.slice(p*per,(p+1)*per);
+    // とりふだ
+    h+=`<div class="sheet"><div class="ptitle"><span>🎴 ドイツご カルタ — とりふだ</span><span>${p+1}/${pages}</span></div><div class="grid ${size}">`;
+    ws.forEach((w,i)=>{ h+=`<div class="pc">${no?`<span class="no">${p*per+i+1}</span>`:""}${disp(w)}<div class="de ${artCls(w)}">${w.g}</div>${ka?`<div class="ka">${w.k}</div>`:""}${jp&&!w.num?`<div class="jp sm">${w.j}</div>`:""}</div>`; });
+    h+=`</div></div>`;
+    if(back) h+=backSheet(ws.length,false);
+    // よみふだ
+    h+=`<div class="sheet"><div class="ptitle"><span>🎴 ドイツご カルタ — よみふだ（にほんご${yde?"・ドイツご":""}）</span><span>${p+1}/${pages}</span></div><div class="grid ${size}">`;
+    ws.forEach((w,i)=>{ h+=`<div class="pc yf">${no?`<span class="no">${p*per+i+1}</span>`:""}${yem&&!w.num?`<div class="em" style="font-size:${size==="m"?14:20}pt">${w.e||""}</div>`:""}<div class="jp">${w.j}</div>${yde?`<div class="de ${artCls(w)}" style="font-size:${size==="m"?11:14}pt">${w.g}</div><div class="ka">${w.k}</div>`:""}</div>`; });
+    h+=`</div></div>`;
+    if(back) h+=backSheet(ws.length,true);
+  }
+  $("pages_out").innerHTML=h;
+  $("info").textContent=`${words.length}ことば → とりふだ ${pages}まい ＋ よみふだ ${pages}まい${back?"（＋うらめん）":""}`;
+}
+function backSheet(n,isYomi){ const per=size==="m"?12:6; let h=`<div class="sheet"><div class="ptitle"><span>うらめん（${isYomi?"よみふだ":"とりふだ"}）</span><span></span></div><div class="grid ${size}">`;
+  for(let i=0;i<per;i++) h+=`<div class="pc back ${isYomi?"yb":""}"><div class="logo">${isYomi?"📖":"🇦🇹"}</div><div class="t">${isYomi?"よみふだ":"Karuta"}</div></div>`; return h+`</div></div>`; }
+document.querySelectorAll("[data-size]").forEach(c=>c.onclick=()=>{ size=c.dataset.size; document.querySelectorAll("[data-size]").forEach(x=>x.classList.toggle("on",x===c)); render(); });
+const tog=(id,get,set)=>{ $(id).onclick=()=>{ set(!get()); $(id).classList.toggle("on",get()); render(); }; };
+tog("kaChip",()=>ka,v=>ka=v); tog("jpChip",()=>jp,v=>jp=v); tog("ydeChip",()=>yde,v=>yde=v); tog("yemChip",()=>yem,v=>yem=v); tog("noChip",()=>no,v=>no=v); tog("backChip",()=>back,v=>back=v);
+$("regen").onclick=gen; $("printBtn").onclick=()=>window.print();
+renderThemes(); gen();
+</script>
+</body>
+</html>
