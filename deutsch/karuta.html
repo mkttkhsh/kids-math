@@ -24,6 +24,10 @@
   .themes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
   .themes button{font-size:13px;font-weight:800;border:2px solid #ffe1d0;background:#fff;color:#a55;border-radius:10px;padding:7px 10px;cursor:pointer;}
   .themes button.on{background:#c0392b;color:#fff;border-color:#c0392b;}
+  .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:4px 0 10px;}
+  .qb{font-size:18px;font-weight:900;padding:14px 12px;border-radius:18px;border:3px solid;cursor:pointer;text-align:center;line-height:1.3;box-shadow:0 4px 0 rgba(0,0,0,.12);}
+  .qb small{display:block;font-size:12px;font-weight:700;margin-top:4px;opacity:.85;}
+  .qb.daily{background:#fff0d6;border-color:#f6c343;color:#8a5a00;} .qb.school{background:#e8f4ff;border-color:#9ccaf5;color:#2a6fbf;}
   .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
   .btns button,.btns a{font-size:18px;font-weight:900;padding:13px 22px;border-radius:16px;border:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.14);text-decoration:none;display:inline-block;}
   .go{background:#f0a030;color:#fff;} .again{background:#e7edf2;color:#567;} .next{background:#5bb98c;color:#fff;} .printb{background:#fff;color:#8a5a00;border:2px solid #f6c343!important;box-shadow:none!important;}
@@ -94,17 +98,21 @@
   <!-- HOME -->
   <div class="card" id="home">
     <p class="lead">よみふだを きいて、おなじ とりふだを はやく タッチ！</p>
+    <div class="quick">
+      <button class="qb daily" id="quickDaily">💬 まいにちの ことば で あそぶ<small>おうち・たべる・おみせ・あそび・きもち・おでかけ（60本）</small></button>
+      <button class="qb school" id="quickSchool">🏫 がっこうの ことば で あそぶ<small>トイレ・わかりません・てつだって…（30本）</small></button>
+    </div>
     <div class="sec">どっちで よむ？</div>
     <div class="opts" id="dirOpts">
       <div class="op on" data-dir="j2d">🇯🇵 → 🇩🇪<small>にほんごを きいて、ドイツごの ふだを とる</small></div>
       <div class="op" data-dir="d2j">🇩🇪 → 🇯🇵<small>ドイツごを きいて、にほんごの ふだを とる</small></div>
       <div class="op" data-dir="mix">まぜる<small>1まい ごとに かわる</small></div>
     </div>
-    <div class="sec">ヒント（え）</div>
+    <div class="sec">むずかしさ（よみふだ と とりふだに おなじ えは でません）</div>
     <div class="opts" id="lvOpts">
-      <div class="op on" data-lv="0">🌱 やさしい<small>よみふだにも とりふだにも え</small></div>
-      <div class="op" data-lv="1">🌿 ふつう<small>とりふだに え。よみふだは「ヒント」で</small></div>
-      <div class="op" data-lv="2">🌳 むずかしい<small>え なし。ことばだけで さがす</small></div>
+      <div class="op on" data-lv="0">🌱 やさしい<small>とりふだに え＋カタカナ。よみふだは ことば（💡で え）</small></div>
+      <div class="op" data-lv="1">🌿 ふつう<small>え なし・カタカナ あり。ことばを よんで さがす（💡で え）</small></div>
+      <div class="op" data-lv="2">🌳 むずかしい<small>きくだけ！ よみふだの もじも なし（💡で もじ）</small></div>
     </div>
     <div class="sec">ふだの かず</div>
     <div class="opts" id="nOpts">
@@ -480,7 +488,7 @@ const CONV = [
 ].map(p=>({...p,t:"かいわ"}));
 const PH=[...DAILY.map(p=>({...p,t:"フレーズ:"+p.sc})),...PHRASES.map(p=>({...p,t:"フレーズ:がっこう"})),...TEACHER.map(p=>({...p,t:"フレーズ:せんせい"}))];
 const ALL=[...WORDS,...NUMBERS,...DAYS,...MONTHS,...PH];
-const THEMES=["ぜんぶ（たんご）",...new Set([...WORDS,...NUMBERS,...DAYS,...MONTHS].map(w=>w.t)),"フレーズ ぜんぶ",...new Set(PH.map(p=>p.t))];
+const THEMES=["ぜんぶ（たんご）",...new Set([...WORDS,...NUMBERS,...DAYS,...MONTHS].map(w=>w.t)),"フレーズ ぜんぶ","フレーズ:まいにち（ぜんぶ）",...new Set(PH.map(p=>p.t))];
 const STICKERS=["🐰","🐶","🐱","🐼","🦊","🐧","🦄","🐬","🐢","🦋","🚃","🚄","🚂","🚌","🎡","🎢","🎠","🍰","🍩","🍭","🍦","🧁","🍓","🌈","⭐","🎀","🎈","🌻","🧸","🎨"];
 const RARE=["🦖","🐉","🦩","🚀","🛸","🏰","🎆","👑","💎","🦚","🧜‍♀️","🧚","🎪","🦢","🌟"];
 const PRAISE=["とった！","はやい！","すごい！","Super!","Toll!","やったね！"];
@@ -520,19 +528,20 @@ renderThemes();
 /* ---- ゲーム ---- */
 let deck=[], order=[], qi=0, cur=null, curDir="j2d", score=0, s1=0, s2=0, miss=0, t0=0, tq=0, timerId=null, locked=false, hinted=false, firstTry=true;
 const disp=w=>w.num?w.j:(w.e||"");
-function pool(){ let p= theme==="ぜんぶ（たんご）" ? ALL.filter(w=>!w.sc && !/^フレーズ/.test(w.t)) : theme==="フレーズ ぜんぶ" ? PH : ALL.filter(w=>w.t===theme); if(p.length<N) p=ALL; return p; }
+function pool(){ let p= theme==="ぜんぶ（たんご）" ? ALL.filter(w=>!/^フレーズ/.test(w.t)) : theme==="フレーズ ぜんぶ" ? PH : theme==="フレーズ:まいにち（ぜんぶ）" ? PH.filter(w=>w.sc) : ALL.filter(w=>w.t===theme); if(p.length<N) p=ALL; return p; }
 const isPhrase=w=>/^フレーズ/.test(w.t);
-function fudaHTML(w,side){ // side: "de" or "ja"
-  const showEmoji = lv<=1;
+function fudaHTML(w,side){ // side: "de" or "ja"。え は やさしい のときだけ、とりふだ側に出す
+  const showEmoji = lv===0, showKana = lv<=1;
   const em = showEmoji && !w.num ? `<div class="em">${w.e||""}</div>` : "";
   const ph=isPhrase(w)?' style="font-size:15px"':"";
-  if(side==="de") return (w.num&&showEmoji?`<div class="num">${w.j}</div>`:em)+`<div class="tx de"${ph}>${w.g}</div>`+(lv===0?`<div class="ka">${w.k}</div>`:"");
+  if(side==="de") return (w.num&&showEmoji?`<div class="num">${w.j}</div>`:em)+`<div class="tx de"${ph}>${w.g}</div>`+(showKana?`<div class="ka">${w.k}</div>`:"");
   return w.num ? `<div class="num">${w.j}</div>` : em+`<div class="tx"${ph}>${w.j}</div>`;
 }
-function yomiHTML(w,side){ // 読み札: side は 読み上げる言語
-  const em = (lv===0||hinted) && !w.num ? `<div class="em">${w.e||""}</div>` : (lv>=1 && !w.num ? `<button class="hintb" id="hintBtn">💡 ヒント（え）</button>`:"");
+function yomiHTML(w,side){ // 読み札: side は 読み上げる言語。え は ヒントを おしたときだけ
+  const em = hinted && !w.num ? `<div class="em">${w.e||""}</div>` : (!w.num ? `<button class="hintb" id="hintBtn">💡 ヒント（${lv===2?"もじ":"え"}）</button>`:"");
   const ph=isPhrase(w)?' style="font-size:24px"':"";
-  const tx = side==="ja" ? `<div class="tx"${ph}>${w.j}</div>` : `<div class="tx de"${ph}>${w.g}</div>`+(lv===0?`<div class="ka">${w.k}</div>`:"");
+  const showText = lv<2 || hinted;
+  const tx = !showText ? `<div class="tx" style="color:#b58a00;font-size:22px">🎧 きいて さがそう</div>` : side==="ja" ? `<div class="tx"${ph}>${w.j}</div>` : `<div class="tx de"${ph}>${w.g}</div>`+(lv===0?`<div class="ka">${w.k}</div>`:"");
   const lab = side==="ja" ? "🇯🇵 よみふだ：にほんご → 🇩🇪 ドイツごの ふだを さがそう" : "🇩🇪 よみふだ：ドイツご → 🇯🇵 にほんごの ふだを さがそう";
   return `<div class="lab">${lab}</div>${em}${tx}<button class="speak" id="replay">🔊</button>`;
 }
@@ -611,6 +620,8 @@ function renderPrint(){
 
 /* ---- イベント ---- */
 $("start").onclick=startGame;
+$("quickDaily").onclick=()=>{ theme="フレーズ:まいにち（ぜんぶ）"; renderThemes(); startGame(); };
+$("quickSchool").onclick=()=>{ theme="フレーズ:がっこう"; renderThemes(); startGame(); };
 $("quit").onclick=()=>{ clearInterval(timerId); deck.forEach(w=>delete w._taken); show("home"); };
 $("onemore").onclick=startGame; $("toHome").onclick=()=>show("home");
 $("bookBtn").onclick=()=>{renderBook();show("book");}; $("bookBack").onclick=()=>show("home");
