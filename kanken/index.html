@@ -97,6 +97,16 @@
   .steps{display:flex;gap:8px;justify-content:center;margin:6px 0;}
   .steps .s{font-size:13px;font-weight:900;padding:6px 10px;border-radius:10px;background:#eef1f4;color:#9ab;} .steps .s.on{background:#b23a48;color:#fff;}
 
+  /* progress */
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin:8px 0;}
+  .pk{font-size:22px;font-weight:900;border-radius:10px;padding:5px 0;border:2px solid #eee;background:#fafafa;color:#999;position:relative;}
+  .pk.w{background:#eafff2;border-color:#5bb98c;color:#1f7a5a;} .pk.r{background:#fff8e0;border-color:#f6c343;color:#8a5a00;} .pk.ng{background:#fff0f0;border-color:#ff8f8f;color:#c0392b;}
+  .legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12px;font-weight:800;color:#567;margin:4px 0 8px;}
+  .legend span::before{content:"■ ";} .legend .w{color:#1f7a5a;} .legend .r{color:#8a5a00;} .legend .ng{color:#c0392b;} .legend .n{color:#aaa;}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0 10px;}
+  .stat div{background:#fff6f8;border:2px solid #ffd3dc;border-radius:14px;padding:10px 6px;font-size:13px;font-weight:800;color:#b66;} .stat b{display:block;font-size:24px;color:#b23a48;}
+  .hist{font-size:13px;color:#567;text-align:left;max-height:160px;overflow:auto;background:#fafafa;border-radius:12px;padding:8px 12px;}
+  textarea.exp{width:100%;height:90px;font-size:11px;border:2px solid #ffd3dc;border-radius:10px;padding:6px;margin-top:6px;}
   /* result */
   .score{font-size:46px;font-weight:900;color:#b23a48;margin:6px 0;} .score small{font-size:18px;color:#567;}
   .pass{font-size:22px;font-weight:900;margin:4px 0 10px;} .pass.yes{color:#1f9d55;} .pass.no{color:#e07a3a;}
@@ -114,6 +124,7 @@
 <body>
   <div class="top">
     <a href="../" class="pill">🏠 おうちへ もどる</a>
+    <span class="pill" id="progBtn">📊 きろく</span>
     <span class="pill" id="bookBtn">📒 シールちょう <b id="bookN">0</b></span>
   </div>
   <h1>🏅 かんけん 10きゅう れんしゅう</h1>
@@ -128,6 +139,8 @@
       <div class="mode" data-mode="stroke"><div class="em">✍️</div><div class="tt">かきじゅん れんしゅう</div><div class="dd">80じ：みる → なぞる → みないで かく</div></div>
       <div class="mode" data-mode="write10"><div class="em">🖊</div><div class="tt">かきとり 10もん</div><div class="dd">ぶんの □に かん字を かく</div></div>
       <div class="mode" data-mode="read10"><div class="em">👀</div><div class="tt">よみ 10もん</div><div class="dd">かん字の よみを ひらがなで かく</div></div>
+      <div class="mode" data-mode="todo"><div class="em">🏁</div><div class="tt">まだ かけていない じ</div><div class="dd">80じ コンプリートを めざす（かきとり）</div></div>
+      <div class="mode" data-mode="weak"><div class="em">🔁</div><div class="tt">にがて な じ</div><div class="dd">まちがえた じを もういちど（よみ＋かき）</div></div>
     </div>
     <div class="setting"><div class="st">✏️ テストの こたえの かきかた（ほんばんは PCに つないだ ペンタブで かきます。かきじゅん れんしゅうは いつも わくに じかに かきます）</div>
       <div class="opt">
@@ -167,6 +180,18 @@
     <div id="sbody"></div>
     <div class="msg" id="smsg"></div>
     <div class="btns" id="sbtns"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="card hide" id="prog">
+    <div class="inst">📊 きろく</div>
+    <div class="stat" id="pstat"></div>
+    <div class="legend"><span class="w">かける（かきとりで せいかい）</span><span class="r">よめる（よみだけ せいかい）</span><span class="ng">にがて（まちがいが おおい）</span><span class="n">まだ</span></div>
+    <div class="pgrid" id="pgrid"></div>
+    <div class="inst" style="font-size:14px;margin-top:10px">テストの きろく</div>
+    <div class="hist" id="phist"></div>
+    <div class="btns"><button class="reveal" id="expBtn">📋 きろくを コピー（おうちのひと用）</button><button class="again" id="progBack">← もどる</button></div>
+    <textarea class="exp hide" id="expText" readonly></textarea>
   </div>
 
   <!-- RESULT -->
@@ -215,7 +240,7 @@ const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
-function show(id){["home","quiz","stroke","sview","result","book"].forEach(x=>$(x).classList.toggle("hide",x!==id)); if(id==="home") renderHome();}
+function show(id){["home","quiz","stroke","sview","result","book","prog"].forEach(x=>$(x).classList.toggle("hide",x!==id)); if(id==="home") renderHome();}
 function confetti(){ for(let i=0;i<22;i++){const s=document.createElement("span");s.className="conf";s.textContent=pick(["🎉","⭐","✨","💗","🌸","🎈"]);s.style.left=rnd(100)+"vw";s.style.animationDuration=(1.6+Math.random()*1.2)+"s";s.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3200);} }
 const parse=s=>{ const m=s.match(/^(.*)【(.+?)】(.*)$/); return {pre:m[1],k:m[2],post:m[3]}; };
 const isKanji=c=>/[一-龯]/.test(c);
@@ -315,8 +340,16 @@ function canvasBlock(target, isKanjiAns, direct){
 
 /* ============ 問題生成 ============ */
 function readItems(n,exclude){ return shuffle(S.filter(x=>!exclude.has(x))).slice(0,n); }
+function itemsForKanji(chars,N){ // その字を含む文を 1字1文で
+  const qs=[]; shuffle(chars).forEach(c=>{ const cand=S.filter(x=>parse(x.s).k.includes(c)); if(cand.length) qs.push(pick(cand)); });
+  return qs.slice(0,N);
+}
 function makeQuestions(mode,sec){
   const used=new Set(); const qs=[];
+  if(mode==="todo"){ const todo=KANJI.filter(c=>!prog[c]||prog[c].w===0); const W=SECTIONS[6];
+    itemsForKanji(todo,10).forEach(x=>qs.push({sec:W,type:"write",item:x})); return qs; }
+  if(mode==="weak"){ const weak=KANJI.filter(c=>status(c)==="ng"); const items=itemsForKanji(weak,10);
+    items.forEach((x,i)=>qs.push({sec:SECTIONS[i%2?0:6],type:i%2?"read":"write",item:x})); return qs; }
   const half = mode==="mini";
   const secs = mode==="sec" ? [sec] : SECTIONS;
   secs.forEach(S=>{
@@ -335,7 +368,7 @@ const KANA="あいうえおかきくけこさしすせそたちつてとなに�
 let mode=null, secSel=null, qs=[], qi=0, score=0, maxScore=0, perSec={}, t0=0, timerId=null, limitSec=0, cur=null, judged=false;
 function startQuiz(m,sec){
   mode=m; secSel=sec||null; qs=makeQuestions(m,sec); qi=0; score=0; perSec={}; judged=false;
-  maxScore=qs.reduce((s,q)=>s+q.sec.pt,0);
+  maxScore=qs.reduce((s,q)=>s+q.sec.pt,0); if(!qs.length){ show("home"); return; }
   clearInterval(timerId); t0=Date.now(); limitSec = m==="exam"?40*60 : m==="mini"?20*60 : 0;
   timerId=setInterval(tick,1000); tick();
   show("quiz"); nextQ();
@@ -409,13 +442,17 @@ function revealWrite(ans,isKanji){
   $("jng").onclick=()=>{ record(false); $("msg").textContent="つぎは かけるよ。お手本を なぞってみよう"; $("msg").className="msg soft"; toNext(); };
 }
 function toNext(){ $("qbtns").innerHTML=`<button class="next" id="nx">つぎへ ▶</button>`; $("nx").onclick=()=>{qi++;nextQ();}; }
-function record(ok){ const k=cur.sec.name; perSec[k]=perSec[k]||{got:0,max:0}; perSec[k].max+=cur.sec.pt; if(ok){ perSec[k].got+=cur.sec.pt; score+=cur.sec.pt; } }
+const PKEY="kanken_prog"; let prog={}; try{ prog=JSON.parse(localStorage.getItem(PKEY)||"{}"); }catch(e){}
+function kanjiOf(q){ if(q.type==="read"||q.type==="write") return [...parse(q.item.s).k].filter(c=>KVG[c]); if(q.type==="pair") return [...q.ans].filter(c=>KVG[c]); if(q.type==="order") return [q.k]; if(q.type==="pick"||q.type==="fill") return [...q.w].filter(c=>KVG[c]); return []; }
+function track(q,ok){ const kind = (q.type==="write"||q.type==="pair") ? "w" : "r"; kanjiOf(q).forEach(c=>{ const p=prog[c]=prog[c]||{r:0,rn:0,w:0,wn:0}; p[kind+(ok?"":"n")]++; }); localStorage.setItem(PKEY,JSON.stringify(prog)); }
+const status=c=>{ const p=prog[c]; if(!p) return "n"; if(p.wn>p.w || p.rn>p.r+1) return "ng"; if(p.w>0) return "w"; if(p.r>0) return "r"; return "ng"; };
+function record(ok){ const k=cur.sec.name; perSec[k]=perSec[k]||{got:0,max:0}; perSec[k].max+=cur.sec.pt; if(ok){ perSec[k].got+=cur.sec.pt; score+=cur.sec.pt; } track(cur,ok); }
 function finish(){
   clearInterval(timerId);
   const el=Math.floor((Date.now()-t0)/1000);
   const passLine=Math.round(maxScore*0.8);
   const pass=score>=passLine;
-  $("rtitle").textContent = mode==="exam"?"ほんばん テスト おわり！" : mode==="mini"?"ミニ テスト おわり！" : `${secSel.name} の れんしゅう おわり！`;
+  $("rtitle").textContent = mode==="exam"?"ほんばん テスト おわり！" : mode==="mini"?"ミニ テスト おわり！" : mode==="todo"?"まだ かけていない じ おわり！" : mode==="weak"?"にがてな じ おわり！" : `${secSel.name} の れんしゅう おわり！`;
   $("rscore").innerHTML=`${score} <small>/ ${maxScore}てん</small>`;
   $("rpass").textContent = pass ? `🎉 ごうかくライン（${passLine}てん）クリア！` : `ごうかくラインは ${passLine}てん。あと ${passLine-score}てん！`;
   $("rpass").className="pass "+(pass?"yes":"no");
@@ -468,9 +505,12 @@ function animate(){
 /* ============ イベント ============ */
 document.querySelectorAll(".mode").forEach(m=>m.onclick=()=>{ const md=m.dataset.mode;
   if(md==="stroke"){ renderGrid(); show("stroke"); }
-  else if(md==="write10") startQuiz("sec",SECTIONS[6]); else if(md==="read10") startQuiz("sec",SECTIONS[0]); else startQuiz(md); });
+  else if(md==="write10") startQuiz("sec",SECTIONS[6]); else if(md==="read10") startQuiz("sec",SECTIONS[0]);
+  else if(md==="todo"){ if(!KANJI.some(c=>!prog[c]||prog[c].w===0)){ alert("80じ ぜんぶ かけているよ！ 🏆"); return; } startQuiz("todo"); }
+  else if(md==="weak"){ if(!KANJI.some(c=>status(c)==="ng")){ alert("にがてな じは ないよ！ すごい！"); return; } startQuiz("weak"); }
+  else startQuiz(md); });
 $("strokeBack").onclick=()=>show("home");
-$("onemore").onclick=()=>startQuiz(mode,secSel);
+$("onemore").onclick=()=>{ if((mode==="todo"&&!KANJI.some(c=>!prog[c]||prog[c].w===0))||(mode==="weak"&&!KANJI.some(c=>status(c)==="ng"))){ show("home"); return; } startQuiz(mode,secSel); };
 $("toHome").onclick=()=>show("home");
 $("bookBtn").onclick=()=>{renderBook();show("book");};
 $("bookBack").onclick=()=>show("home");
@@ -480,6 +520,30 @@ $("penOff").onclick=()=>{ penOnly=false; localStorage.setItem("kanken_pen","0");
 $("padOn").onclick=()=>{ padMode=true; localStorage.setItem("kanken_pad","1"); renderPadBtns(); };
 $("padOff").onclick=()=>{ padMode=false; localStorage.setItem("kanken_pad","0"); renderPadBtns(); };
 renderPadBtns();
+function renderProg(){
+  const st={w:0,r:0,ng:0,n:0}; KANJI.forEach(c=>st[status(c)]++);
+  const be=localStorage.getItem("kanken_best_exam")||"-", bm=localStorage.getItem("kanken_best_mini")||"-", sd=Object.keys(practiced()).length;
+  $("pstat").innerHTML=`<div>かける<b>${st.w}</b>/80</div><div>よめる<b>${st.r}</b>/80</div><div>にがて<b>${st.ng}</b></div><div>かきじゅん<b>${sd}</b>/80</div><div>ほんばん<b>${be}</b>/150</div><div>ミニ<b>${bm}</b>/75</div>`;
+  const g=$("pgrid"); g.innerHTML=""; KANJI.forEach(c=>{ const d=document.createElement("div"); d.className="pk "+status(c); const p=prog[c]||{r:0,rn:0,w:0,wn:0}; d.title=`よみ ○${p.r} ×${p.rn} / かき ○${p.w} ×${p.wn}`; d.textContent=c; d.onclick=()=>openStroke(c); g.appendChild(d); });
+  const hist=JSON.parse(localStorage.getItem("kanken_hist")||"[]");
+  $("phist").innerHTML = hist.length ? hist.slice().reverse().map(h=>`${h.d}　${h.m==="exam"?"ほんばん":"ミニ"}　<b>${h.s}</b>/${h.t}${h.s>=Math.round(h.t*0.8)?" ✅":""}`).join("<br>") : "まだ テストの きろくが ないよ";
+  $("expText").classList.add("hide");
+}
+function exportText(){
+  const st={w:[],r:[],ng:[],n:[]}; KANJI.forEach(c=>st[status(c)].push(c));
+  const hist=JSON.parse(localStorage.getItem("kanken_hist")||"[]");
+  const lines=[`かんけん10きゅう きろく ${new Date().toISOString().slice(0,10)}`,
+    `ほんばん best ${localStorage.getItem("kanken_best_exam")||"-"}/150, ミニ best ${localStorage.getItem("kanken_best_mini")||"-"}/75, かきじゅん ${Object.keys(practiced()).length}/80`,
+    `かける(${st.w.length}): ${st.w.join("")}`, `よめるだけ(${st.r.length}): ${st.r.join("")}`, `にがて(${st.ng.length}): ${st.ng.join("")}`, `まだ(${st.n.length}): ${st.n.join("")}`,
+    `テスト: `+hist.map(h=>`${h.d} ${h.m} ${h.s}/${h.t}`).join(" | "),
+    `詳細: `+KANJI.filter(c=>prog[c]).map(c=>{const p=prog[c];return `${c}r${p.r}/${p.rn}w${p.w}/${p.wn}`;}).join(" ")];
+  return lines.join("\n");
+}
+$("progBtn").onclick=()=>{ renderProg(); show("prog"); };
+$("progBack").onclick=()=>show("home");
+$("expBtn").onclick=async()=>{ const t=exportText(); const ta=$("expText"); ta.value=t; ta.classList.remove("hide");
+  try{ await navigator.clipboard.writeText(t); $("expBtn").textContent="✅ コピーしました（チャットに はりつけてね）"; }catch(e){ ta.select(); $("expBtn").textContent="したの もじを ぜんぶ えらんで コピーしてね"; }
+  if(navigator.share){ try{ await navigator.share({title:"かんけん10きゅう きろく",text:t}); }catch(e){} } };
 renderHome(); updateBookN();
 try{ if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; } }catch(e){}
 </script>
